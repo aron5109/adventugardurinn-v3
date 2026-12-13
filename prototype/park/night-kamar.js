@@ -96,38 +96,94 @@ function buildNightKamarArt() {
     pts.forEach(([x,y], i) => i ? p.lineTo(x,y) : p.moveTo(x,y));
     p.closePath(); p.fill();
   };
-  const woods = ['#765444','#6b4c41','#805b48','#715044'];
-  // Cutaway side walls and the lined, rough-sawn back of the cabin.
-  poly([[6,23],[19,8],[109,8],[122,23],[122,88],[6,88]], '#201e29');
-  poly([[9,24],[21,12],[107,12],[119,24],[119,84],[9,84]], '#4b3540');
-  for(let j=0;j<9;j++){
-    const y=14+j*4;
-    r(21,y,86,3,woods[j%4]);r(22+(j*19)%70,y+1,11+(j%3)*3,1,'#956b53');
-    r(91-(j*11)%64,y+2,12,1,'#513a36');
+  const wood=['#a0603f','#925033','#9c583b','#824633'];
+  const dark='#291e2c',steel='#55536b',oak='#63382e';
+  // Sawn wall boards. Each bevel catches the light from the lamp.
+  poly([[5,23],[19,7],[109,7],[123,23],[123,88],[5,88]],dark);
+  r(18,10,92,43,'#482830');
+  for(let j=0;j<10;j++){
+    const y=12+j*4;
+    r(20,y,88,3,wood[j%4]);r(21,y,86,1,'#bd7850');
+    r(22+(j*19)%60,y+1,11+(j%3)*3,1,'#c88856');
+    r(91-(j*11)%64,y+2,12,1,'#713e32');
+    r(25,y+1,1,1,oak);r(102,y+1,1,1,oak);
   }
-  poly([[9,24],[21,13],[21,52],[9,84]],'#473846');
-  poly([[107,13],[119,24],[119,84],[107,52]],'#514050');
-  r(21,49,86,3,'#412d31');
-  poly([[21,52],[107,52],[117,82],[76,92],[52,92],[11,82]],'#684b44');
-  for(let j=0;j<8;j++){
-    const y=54+j*4, x=20-j;
-    r(x,y,128-x*2,1,'#4c373c');
-    for(let i=0;i<4;i++){
-      const x2=x+((i*25+j*11)%(126-x*2));
-      r(x2,y+2,Math.min(7+(i+j)%6,122-x2),1,'#866051');
+  r(21,49,86,4,'#492633');r(21,49,86,1,'#efae68');
+  // Mitred side walls, iron strapping and corner posts.
+  function side(right){
+    const rect=(x,y,w,h,c)=>r(right?128-x-w:x,y,w,h,c);
+    for(let j=0;j<13;j++){
+      const x=8+j,top=23-j,last=83-2*j;
+      rect(x,top,1,last-top,['#58303a','#673832','#5a302f','#7d4633'][j%4]);
+      for(let row=top+4;row<last;row+=5)rect(x,row,1,1,'#3c2634');
+      rect(x,top,1,1,'#bf794b');
+      rect(x,top+1,1,2,'#945433');
+    }
+    for(const [x,y,w,height] of [[18,11,6,45],[6,23,5,63]]){
+      rect(x,y,w,height,dark);
+      rect(x+1,y+1,w-2,height-2,oak);rect(x+2,y+1,1,height-2,'#9e5737');
+      rect(x+1,y+2,1,height-9,'#da8b4d');
+      for(const yy of [y+4,y+height-11]){
+        rect(x,yy,w,5,dark);rect(x,yy+1,w,3,steel);
+        rect(x+1,yy+1,w-2,1,'#85869a');rect(x+2,yy+2,1,1,'#d8bd87');
+      }
     }
   }
-  r(13,81,40,3,'#382c39');r(75,81,40,3,'#382c39');
-  r(12,84,41,3,'#201e29');r(75,84,41,3,'#201e29');
-  r(53,84,22,3,'#a47b56');r(54,87,20,2,'#bb9567');
-  r(54,89,20,3,'#abc4d6');r(56,91,16,2,'#e3e8e3');
-  r(57,81,14,4,'#402f39');r(58,81,12,1,'#725348');
-  // Frosted four-pane cabin window and warm hanging light.
-  r(51,19,26,23,'#3c3036');r(53,20,22,19,'#d8bd91');r(55,22,18,15,'#7390a9');
-  poly([[55,31],[60,28],[64,32],[68,29],[73,32],[73,37],[55,37]],'#b3c6d1');
-  r(63,22,2,15,'#d6b990');r(55,28,18,1,'#d6b990');r(51,38,26,2,'#d0a678');
-  r(63,9,2,6,'#27252c');r(60,14,8,2,'#42353a');r(59,16,10,2,'#edac62');
-  r(61,18,6,1,'#ffe4a1');
+  r(20,8,88,5,oak);r(20,9,88,1,'#be7243');r(20,12,88,1,'#44242c');
+  // Perspective floor with staggered joints and slashes of warm light.
+  for(let j=0;j<7;j++){
+    const y=53+j*4,x=20-j;
+    r(x,y,128-2*x,4,'#482833');
+    r(x,y,128-2*x,3,['#81503c','#90553b','#83503c'][j%3]);
+    r(x+1,y,126-2*x,1,'#b07149');
+    for(let i=0;i<4;i++){
+      const xx=x+((i*23+j*11)%(118-x*2));
+      r(xx,y+1,7+(i+j)%4,1,'#aa6340');
+    }
+    for(let xx=x+6+(11*j)%28;xx<124-x;xx+=30){
+      r(xx,y,1,3,'#4a2b31');r(xx+1,y+1,1,1,'#d09a68');
+    }
+  }
+  side(false);side(true);
+  for(let j=0;j<2;j++){
+    const x=j?75:7;
+    r(x,81,46,7,dark);r(x,81,46,1,'#e4a05e');r(x,82,46,3,'#8b4c34');
+    r(x+2,83,42,1,oak);r(x+3,82,1,1,'#fece82');
+    r(j?73:49,80,6,8,dark);r(j?74:50,80,4,5,oak);r(j?74:50,80,4,2,'#ba7652');
+  }
+  r(55,81,18,7,'#652431');r(56,82,16,5,'#b3393c');
+  r(57,83,14,1,'#f0b260');r(57,86,14,1,'#e17348');
+  r(54,88,20,2,'#dc9252');r(54,90,20,2,'#93b5ce');r(55,91,18,2,'#daeaf4');
+  // Through a frosty window the sky above the pines is turning blue.
+  r(49,18,30,24,dark);r(50,18,28,22,'#b67848');r(51,19,26,20,'#edb36c');
+  r(53,21,22,16,'#253565');r(53,25,22,12,'#324c80');r(53,29,22,8,'#688bc1');
+  for(const [x,y] of [[54,23],[58,27],[61,22],[68,24],[71,26],[73,22],[62,31],[66,33]])r(x,y,1,1,'#fffff0');
+  for(const [x,y] of [[57,26],[70,28],[60,31]]){
+    for(let n=0;n<4;n++){r(x-n,y+2*n,1+2*n,3,'#193555');r(x-n,y+2*n,1+n,1,'#93bfd8');}
+  }
+  r(53,35,22,2,'#accfe0');r(54,34,7,1,'#dff5fc');r(65,34,10,1,'#dff5fc');
+  r(63,21,2,16,'#e5a567');r(53,28,22,1,'#e5a567');r(49,38,30,3,'#b46b40');
+  r(49,38,30,1,'#ffe09d');r(50,41,28,2,'#532e32');
+  // Narrow garland above the window and a red hand towel on the wall.
+  for(let i=0;i<80;i++){
+    const x=24+i,y=12+Math.round(Math.abs(Math.sin(i*Math.PI/40))*3);
+    r(x,y,1,3+i%2,'#213137');r(x,y,1,2,'#21513e');r(x,y+i%2,1,1,i%3?'#397052':'#6d9660');
+    if(i%9===4){r(x-1,y+2,3,3,dark);r(x-1,y+2,2,2,i%2?'#dd3542':'#ffbe45');r(x-1,y+2,1,1,'#fff4bd');}
+  }
+  r(27,24,16,3,dark);r(28,24,14,1,'#f9c779');r(30,25,10,11,'#782631');
+  r(31,25,8,10,'#c5413a');r(32,25,1,10,'#fc7652');r(34,26,1,8,'#942437');r(31,33,8,1,'#ffc578');
+  // Shelf and a small stack of spare paper rolls.
+  r(85,25,15,2,'#472632');r(85,25,15,1,'#db954f');
+  for(const x of [86,92]){
+    r(x,20,5,5,'#b5a195');r(x,20,4,4,'#fff1d6');r(x+1,20,2,1,'#905346');
+  }
+  r(63,8,2,6,dark);r(60,12,8,4,dark);r(59,14,10,2,'#d7943d');
+  r(58,16,12,1,'#ffe38a');r(60,17,8,2,'#fff5bd');
+  const glow=p.createRadialGradient(64,17,1,64,17,32);
+  glow.addColorStop(0,'#ffdf8070');glow.addColorStop(.45,'#ffc25430');glow.addColorStop(1,'#d98d4000');
+  r(17,9,94,45,glow);
+  // Perspective shadows soften the jump between fixtures and the floor.
+  r(25,62,20,3,'#50333a');r(28,65,18,2,'#55343a');r(85,58,18,4,'#522f32');
   // Toilet silhouette and paper holder. Dark forms ground the ceramics.
   r(26,47,20,16,'#503c42');
   r(28,39,15,12,'#34323c');r(29,40,13,10,'#b7bdba');
@@ -142,7 +198,8 @@ function buildNightKamarArt() {
   r(91,41,2,5,'#ceae86');r(94,42,4,1,'#b59777');r(85,43,3,2,'#779a83');
   r(91,53,4,7,'#939da0');r(89,60,8,1,'#42323c');
   r(86,31,13,8,'#594750');r(87,32,11,5,'#89989d');r(88,32,1,4,'#b8c6ca');
-  r(16,56,2,16,'#936050');r(110,56,2,16,'#936050');
+  r(28,42,1,7,'#9e9188');r(29,42,12,1,'#ffefc4');
+  r(34,54,7,1,'#8ac3cf');r(30,56,3,1,'#fdf6dc');r(35,61,2,3,'#e2dbcd');
   // Snow tracked in near the low cutaway threshold.
   r(61,78,2,2,'#a49894');r(67,76,1,2,'#b0a09a');
   r(64,87,1,4,'#fdf1bf');r(63,89,3,1,'#fdf1bf');

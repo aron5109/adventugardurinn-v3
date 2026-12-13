@@ -61,3 +61,9 @@ The reference build is aron5109/adventugardurinn-gemini-fixes at 027166e32b54490
 - Run the logic and browser suites against the standalone build. Record limits, including which devices were simulated. Keep the source repository untouched. Do not publish a public demo without a release decision.
 
 © 2026 Aron Þór Guðmundsson. All rights reserved.
+
+## Replay and timing
+
+Raven can tap during the upstroke to recover two energy per good throw. The shovel releases at 68% of each 1.6-second stroke. The input window spans 53–83%, with one attempt per stroke. A player who skips this still gets the entire job and its normal reward. The throw prompt uses words as well as colour. Reduced motion hides the moving cursor.
+
+Only winning shifts enter the personal record. Compare resolved jobs first, then collected stars, then the shorter active time. This gives a reason to stay and help the park after Grýla appears. Each character keeps one record in this browser. A fresh shift clears progress. Turning off storage or playing in diagnostic mode leaves the result playable without the record.

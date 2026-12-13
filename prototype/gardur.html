@@ -116,6 +116,11 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
         <div class="phone-home" aria-hidden="true"></div>
       </section>
     </aside>
+    <button id="throw-bonus" type="button" aria-keyshortcuts="Space F 1" aria-label="Mokaðu á grænu til að fá aukaorku" hidden>
+      <span id="throw-hint">Mokaðu á grænu</span> <span id="throw-count">0/5</span>
+      <span class="throw-track" aria-hidden="true"><i id="throw-marker"></i></span>
+      <span class="sr" id="throw-feedback" role="status"></span>
+    </button>
     <section id="night-actions" aria-label="Aðgerðir á staðnum" hidden>
       <button id="night-primary" type="button" hidden></button>
       <button id="night-secondary" type="button" hidden></button>
@@ -258,9 +263,11 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
       <path fill="#a0b5c8" d="M12 4h3v27h-3zm10 0h3v27h-3zm10 0h3v27h-3zM5 7h38v3H5zm0 18h38v3H5z"/>
       <path fill="#d4a85c" d="M21 15h7v7h-7z"/><path fill="#46384a" d="M24 17h2v3h-2z"/>
     </svg>
+    <canvas id="end-stars" width="156" height="34" aria-hidden="true" hidden></canvas>
     <h2 id="game-loss-title" tabindex="-1">Leiknum er lokið</h2>
     <p id="game-loss-text"></p>
     <dl id="shift-summary"><div><dt>Vakt</dt><dd id="result-time"></dd></div><div><dt>Verkefni</dt><dd id="result-jobs"></dd></div><div><dt>Stjörnur</dt><dd id="result-stars"></dd></div></dl>
+    <p id="best-shift" hidden></p>
     <button id="game-loss-restart" type="button">Byrja nýja vakt</button>
   </dialog>
   <dialog id="settings" aria-labelledby="pause-title"><header><div><p class="eyebrow">Hlé á vakt</p><h2 id="pause-title">Stillingar</h2></div><button class="close">Halda áfram</button></header>
@@ -272,10 +279,10 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
     <label for="deer-motion">Hreyfing hreindýra <input type="checkbox" id="deer-motion"></label>
     <details id="help"><summary>Hvernig spila ég?</summary>
       <p>Haltu garðinum gangandi. Þegar Grýla fer á stjá skaltu sækja slökkvitækið við Baksturskofann, stöðva hana og skila tækinu til að ljúka vaktinni.</p>
-      <p>Gakktu með örvum, WASD eða stýripúðanum. Ýttu á bilslána eða snertu aðgerðina. E opnar dyr eða síma, K er fyrir kamarinn og F fyrir verk á staðnum.</p>
+      <p>Gakktu með örvum, WASD eða stýripúðanum. Ýttu á bilslána eða snertu aðgerðina. Ef þú færð fleiri en einn valkost geturðu líka ýtt á 1, 2 eða 3. E opnar dyr eða síma, K er fyrir kamarinn og F fyrir verk á staðnum.</p>
       <p>Opnaðu kortið með M og verkefnin með J. Ýttu á Esc til að gera hlé. Þú hefur fimm mínútur í hvert verk og fimmtán til að stöðva Grýlu.</p>
-      <p>Safnaðu fimm gullstjörnum á stígunum og fáðu 750 kr. aukalega. Þú getur leikið vaktina án þess að safna þeim.</p>
-      <p>Gully getur hringt í Raven við kamarinn (10). Raven getur sjálfur sótt kerruna sunnan við svellið.</p>
+      <p>Safnaðu fimm gullstjörnum á stígunum og fáðu 750 kr. aukalega. Þú getur lokið vaktinni án þeirra. Flest leyst verkefni gefa bestu vaktina. Ef það er jafnt ráða stjörnurnar og svo tíminn.</p>
+      <p>Gully getur hringt í Raven við kamarinn (10). Raven sækir sjálfur kerruna sunnan við svellið. Ýttu á bilslána eða snertu mælinn þegar hann er grænn. Hvert gott kast gefur tvö orkustig.</p>
       <p>Gully fær kakó og sykurpúða í Kakókofanum (3). Raven fær kaffi og pylsu á Pylsubarnum (16). Hvíldu þig við eldinn (15) til að ná orkunni upp.</p>
     </details>
     <section id="lab" hidden aria-label="Prófanir">

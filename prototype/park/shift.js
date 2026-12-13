@@ -206,3 +206,75 @@ function createHudClearance(canvas) {
   const free=(x,y,w,h)=>!boxes().some(r=>x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top);
   return {invalidate,free};
 }
+
+// Raven rides with the trailer. The throw bonus is optional so players can
+// watch the original work animation and still finish the job. One try per
+// stroke, sampled from the same clock that animates the shovel blade.
+function createThrowBonus() {
+  const button=$('#throw-bonus'),label=$('#throw-hint'),marker=$('#throw-marker');
+  const hits=$('#throw-count'),score=$('#throw-feedback');
+  const strokes=Math.round(WINTER_TRAILER.config.workSeconds/WINTER_TRAILER.cycleSeconds);
+  let won=0,lastTry=-1,lastHit=-1;
+  function state(){
+    const work=winterTrailer.playerWorkPose;
+    if(!work)return null;
+    const progress=work.elapsed/WINTER_TRAILER.cycleSeconds;
+    const cycle=Math.floor(progress),t=progress-cycle;
+    return {cycle,t,ready:t>=.53&&t<=.83};
+  }
+  function reset(){
+    lastTry=lastHit=-1;won=0;
+    button.hidden=true;score.textContent='';
+  }
+  function render(){
+    const beat=state();
+    showElement(button,!!beat);
+    if(!beat)return;
+    const {cycle,t,ready}=beat;
+    const text=cycle===lastTry?(lastHit===cycle?'Vel mokað!  Orka +2':'Reyndu í næsta kasti'):
+      ready?'Núna!':'Mokaðu á grænu';
+    if(label.textContent!==text)label.textContent=text;
+    const count=won+'/'+strokes;
+    if(hits.textContent!==count)hits.textContent=count;
+    const mode=cycle===lastTry?(lastHit===cycle?'hit':'miss'):ready?'ready':'wait';
+    if(button.dataset.beat!==mode)button.dataset.beat=mode;
+    const position=(motionOK?Math.round(t*100):68)+'%';
+    if(marker.style.left!==position)marker.style.left=position;
+    if(marker.hidden===motionOK)marker.hidden=!motionOK;
+  }
+  function attempt(){
+    if(!active||document.hidden||!taskList.hidden||document.querySelector('dialog[open]'))return;
+    const beat=state();
+    if(!beat||beat.cycle===lastTry)return;
+    lastTry=beat.cycle;
+    if(beat.ready){
+      won++;lastHit=lastTry;
+      player.energy=Math.min(characters[player.character].maxEnergy,player.energy+2);
+      playCue('star');updateVitals();
+    }
+    score.textContent=beat.ready?'Gott kast. '+won+' af '+strokes+'.':'Reyndu í næsta kasti.';
+    render();scene.focus({preventScroll:true});
+  }
+  button.addEventListener('click',attempt);
+  return {attempt,render,reset,get count(){return won;}};
+}
+
+// Keep only one personal record per character, on this device. An extra
+// completed job always beats a faster finish. No identity or telemetry.
+function shiftRecord(character,jobs,stars,seconds){
+  const key='adventugardurinn-v3:best:'+character;
+  const valid=entry=>entry&&[entry.jobs,entry.stars,entry.seconds].every(x=>Number.isSafeInteger(x)&&x>=0)&&entry.jobs<=9&&entry.stars<=5;
+  const current={jobs,stars,seconds};
+  if(!valid(current))return null;
+  let best;
+  try{
+    best=JSON.parse(localStorage.getItem(key));
+  }catch{}
+  const improved=!valid(best)||jobs>best.jobs||
+    jobs===best.jobs&&(stars>best.stars||stars===best.stars&&seconds<best.seconds);
+  if(improved){
+    try{localStorage.setItem(key,JSON.stringify(current));}catch{return null;}
+    best=current;
+  }
+  return {...best,improved};
+}
