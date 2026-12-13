@@ -3,7 +3,7 @@
 // Hand-plotted pixel contours; no source photos or interpolation at runtime.
 window.WinterChildrenArt = (() => {
   'use strict';
-  const W=50,H=47,OX=24,OY=45,INK='#252438';
+  const W=50,H=51,OX=24,OY=49,INK='#252438';
   // Each costume has its own crown, jacket hem, pockets, accents and face shape.
   const kids=[
     {hat:['#4a294d','#7d3d73','#ac578d','#ec96b8'], coat:['#622b42','#9b354d','#ce5261','#f1837f'], scarf:['#8b482d','#ca873c','#ffca63'], skin:['#a65c57','#dd9276','#ffbd95','#ffdbad'], hair:['#533145','#8a4661','#c07679'], boots:'#593b55', pants:'#43405d', w:8, hem:-7, top:-22, face:0},
@@ -30,7 +30,7 @@ window.WinterChildrenArt = (() => {
     const side=view==='side', back=view==='back', aiming=pose==='aim', casting=pose==='throw', hit=pose==='hit';
     const [near,far,nearLift,farLift,bob,swing]=pose==='walk'?gait[frame]:gait[0];
     const lean=casting?(side?[2,3,2,0][frame]:[2,2,0,-1][frame]):aiming?(side?-1-Number(frame>0):-1):hit?-2:0;
-    const t=p.top+bob+Number(hit)+(casting?[0,-1,1,0][frame]:0), b=p.hem+bob, crown=t-13-Number(id===1);
+    const t=p.top+bob+Number(hit)+(casting?[0,-1,1,0][frame]:0), b=p.hem+bob, crown=t-15-Number(id===1);
     const r=(color,x,y,w=1,h=1)=>{ctx.fillStyle=color;ctx.fillRect(OX+x,OY+y,w,h);};
     const poly=(color,points,ox=0,oy=0)=>{
       const min=Math.min(...points.map(v=>v[1])), max=Math.max(...points.map(v=>v[1]));
@@ -54,6 +54,11 @@ window.WinterChildrenArt = (() => {
       poly(distant?'#37334a':p.pants,[[x-2,b-2],[x+2,b-2],[a+2,f-3],[a-3,f-3]]);
       poly(p.boots,[[a-3,f-4],[a+2,f-4],[a+point+1,f-2],[a+point+1,f-1],[a-3,f-1]]);
       r(distant?'#666175':'#8c8395',a-3,f-1,point+4);r(distant?'#6a6278':'#a296a7',a-1,f-3,2);
+      if(!distant){
+        r('#2d263e',a-3,f-2,point+4);
+        r('#c4d3df',a-2,f-3,2);
+        r('#8ba1b5',a-2,f-4,2);
+      }
       if(!distant&&id===2)r('#b78e78',a-2,f-4,3);
     }
     const nudge=casting?2:aiming?-1:0;
@@ -139,7 +144,7 @@ window.WinterChildrenArt = (() => {
       r(sh,tail+shift,t+6,3);r(sm,tail+shift,t+9);r(sm,tail+shift+2,t+9);
     }
 
-    const cx=lean+(side?2:0), y=crown+5, faceW=[8,9,7,8][id], edge=side?faceW-1:faceW;
+    const cx=lean+(side?2:0), y=crown+7, faceW=[8,9,7,8][id], edge=side?faceW-1:faceW;
     if(hood){
       poly(INK,[[-10,4],[-10,-3],[-7,-8],[-2,-9],[5,-8],[9,-5],[10,3],[8,9],[-8,9]],cx,y);
       poly(hm,[[-9,4],[-9,-3],[-6,-7],[-1,-8],[5,-7],[8,-5],[9,3],[7,8],[-7,8]],cx,y);
@@ -157,15 +162,25 @@ window.WinterChildrenArt = (() => {
       poly(fl,[[-edge+2,-1],[-3,-3],[edge-3,-3],[edge-1,1],[edge,3],[edge-1,4],[2,7],[-3,7],[-edge+2,5]],cx,y);
       r(fh,cx-edge+3,y,edge+2,2);r(fm,cx-edge+1,y+4,2,2);
       r(dm,cx-edge+1,y-1,2,id===3?4:3);
+      // The eyes must sit below every hat, even in the throw wind-up.
+      // Keep two dark pixels together so the pupil survives downsampling.
+      const eye=(x)=>{
+        r(ds,x-1,y+1,4);
+        r(INK,x,y+2,2,hit?1:3);
+        if(!hit)r('#fff8d2',x,y+2);
+        r(fs,x-1,y+5,3);
+        r(fm,x,y+5,2);
+      };
       if(side){
-        r(INK,cx+2,y+2,2,2);r('#fff0c8',cx+2,y+2);r(fh,cx+edge-1,y+3,2);
-        r(fs,cx+4,y+5,3);if(aiming)r(INK,cx+5,y+5,2,2);
+        eye(cx+2);
+        r(fh,cx+edge-1,y+3,2);
+        r(INK,cx+3,y+6,3,aiming?2:1);
+        if(!aiming)r(ds,cx+5,y+5);
       }else{
-        r(ds,cx-5,y+1,3);r(ds,cx+3,y+1,3);
-        r(INK,cx-4,y+2,2,2);r(INK,cx+3,y+2,2,2);
-        r('#fff0d7',cx-4,y+2);r('#fff0d7',cx+3,y+2);
-        r(fm,cx-5,y+5,2);r(fm,cx+4,y+5,2);
-        r(fh,cx-1,y+4,3);r(fs,cx-1,y+6,4,aiming?2:1);if(!aiming)r(fh,cx+1,y+5);
+        eye(cx-4);eye(cx+3);
+        r(fh,cx-1,y+4,2);r(fm,cx,y+5,2);
+        r(ds,cx-2,y+6,4,aiming?2:1);
+        if(!aiming)r(ds,cx+2,y+5);
       }
     }
     switch(id){
@@ -173,7 +188,9 @@ window.WinterChildrenArt = (() => {
         poly(INK,[[-9,5],[-9,1],[-7,-3],[-3,-5],[4,-5],[8,-2],[9,3],[9,8],[-9,8]],cx,crown);
         poly(hm,[[-8,5],[-8,1],[-6,-2],[-3,-4],[4,-4],[7,-2],[8,3],[8,7],[-8,7]],cx,crown);
         poly(hl,[[-8,3],[-7,0],[-4,-3],[2,-3],[5,-1],[5,2],[0,2],[-4,4]],cx,crown);
-        r(hh,cx-4,crown-2,4);r(hs,cx-8,crown+5,16,2);r(hl,cx-7,crown+5,14);
+        r(hh,cx-4,crown-2,4);
+        for(const n of [-5,0,5]){r('#ffe5bd',cx+n-1,crown+2,3);r('#ffe5bd',cx+n,crown+1,1,3);}
+        r(hs,cx-8,crown+5,16,2);r(hl,cx-7,crown+5,14);
         for(let i=-6;i<8;i+=3)r(i<0?hh:hm,cx+i,crown+6,1,2);
         poly(INK,[[-4,-4],[-4,-7],[-2,-9],[2,-9],[4,-7],[4,-4],[2,-3],[-3,-3]],cx,crown);
         poly(hl,[[-3,-4],[-3,-7],[-1,-8],[2,-8],[3,-6],[2,-4]],cx,crown);
@@ -213,6 +230,7 @@ window.WinterChildrenArt = (() => {
         poly(hl,[[-8,2],[-5,-2],[-1,-3],[4,-3],[5,-1],[0,1],[-4,4]],cx,crown);
         r(hh,cx-4,crown-1,5);r(hs,cx-8,crown+5,16,2);r(hl,cx-7,crown+5,14);
         for(let n=-6;n<7;n+=3)r(hh,cx+n,crown+6,1,2);
+        r('#fff3d1',cx-2,crown+1,2,3);r('#fff3d1',cx-3,crown+2,4);
         r(hs,cx+3,crown-5,3,2);r(hh,cx+3,crown-5,2);
         for(const x of side?[-8]:[-8,6]){
           r(ds,cx+x,y+3,3,5);r(dm,cx+x,y+4,2,3);r(dh,cx+x+1,y+5);

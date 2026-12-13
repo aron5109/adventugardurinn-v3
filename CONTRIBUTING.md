@@ -29,6 +29,7 @@ npm test
 Ef Chromium er þegar uppsett má skilgreina `CHROMIUM_PATH` með fullri slóð á keyrsluskrána. Á Windows má keyra Python-skipanirnar sérstaklega með `python`. Þú getur stillt `JOBS=1` á vél með lítið vinnsluminni.
 
 - `npm test -- v3_` keyrir nýju prófin á hreyfingu, leiðsögn, köstum og heilum vöktum. `npm test` staðfestir fyrst að HTML-skráin sé í samræmi við frumkóðann.
+- `npm test -- v3_art` athugar aðdrátt, vistun, lögreglubílinn, ólar hreindýranna og hvort rendur myndist í feldinum á Jólakettinum. Berðu einnig saman [persónurnar](docs/myndefni-v3.png) og [útlitið í garðinum](docs/gardurinn-v3.png).
 - `npm run test:routes` keyrir 2.120 göngupróf með báðum persónum.
 - `WALK_CHARACTER=Gully WALK_HZ=60 WALK_RATE=5 node tools/check_v3_corners.cjs` prófar göngu með fimm stefnubreytingum á sekúndu. Velja má Gully eða Raven, skjátíðni 30, 60 eða 120 og tíðni innsláttar 5, 10, 15 eða 30. Prófið endurtekur einnig beygjuna við hreindýragerðið níu sinnum.
 - `npm run test:soak -- 810` prófar samfellda keyrslu, hlé, tímamörk og endurræsingu í 810 sekúndur. Talan er í rauntíma.

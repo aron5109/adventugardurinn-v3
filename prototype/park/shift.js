@@ -111,7 +111,7 @@ function lightSnow() {
   warmLight??=lampTexture();
   const c=camera.scale;
   ctx.save();
-  ctx.fillStyle='#223c8640';ctx.fillRect(0,0,scene.width,scene.height);
+  ctx.fillStyle='#223c862b';ctx.fillRect(0,0,scene.width,scene.height);
   ctx.globalCompositeOperation='screen';
   for(const o of [...lamps,...warmPlaces,...ARCHES]){
     const [x,y]=project(o.x,o.y);

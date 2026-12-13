@@ -11,7 +11,7 @@ const drawVisitorArt=(()=>{
     {t:.75,w:.81,j:1.03,f:'hood',hair:'#4e3944',skin:'#d49a7b',trim:'#b6c1a2',coat:'#48828a',pants:'#55637a',hat:'#45818b'},
     {t:.78,w:.73,j:.88,f:'pom',hair:'#714b45',skin:'#e7ab81',trim:'#d4b477',coat:'#806993',pants:'#605679',hat:'#b78a52'},
     {t:.94,w:.88,j:.88,f:'belt',hair:'#743e55',skin:'#e9aa91',trim:'#d99b8f',coat:'#93546c',pants:'#504655',hat:'#804857'},
-    {t:1,w:1.03,j:1.10,f:'parka',hair:'#463d43',skin:'#d29675',trim:'#a4a880',coat:'#617963',pants:'#545465',hat:'#576754'},
+    {t:1,w:1,j:1.0,f:'parka',hair:'#463d43',skin:'#d29675',trim:'#a4a880',coat:'#617963',pants:'#545465',hat:'#576754'},
     {t:.87,w:.79,j:.88,f:'pack',hair:'#494050',skin:'#dfa18b',trim:'#c0a9c9',coat:'#53658c',pants:'#555067',hat:'#656787'},
     {t:.90,w:.89,j:1.0,f:'beret',hair:'#b0a1a4',skin:'#e3a48f',trim:'#a3a989',coat:'#706781',pants:'#524b61',hat:'#7b6881'}
   ];
@@ -57,7 +57,7 @@ const drawVisitorArt=(()=>{
         const a=src[y*40+x],alpha=a&3;if(!alpha)continue;
         let material=a>>5, shade=(a>>2)&7;
         const px=Math.round(X+(x-20)*d.w*bodyBias+(id===6&&y<26?(side?sign:0):0));
-        const py=Y+y-57+(id===3&&y>27&&y<41?1:0);
+        const py=Y+y-57;
         if(y<17&&alpha>1){headLeft=Math.min(headLeft,px);headRight=Math.max(headRight,px);headTop=Math.min(headTop,py);}
         if(y<14 && material===0 && d.f!=='pack' && d.f!=='belt') {
           // Braided child cap, hood, knit beanies and beret inherit clustered hair

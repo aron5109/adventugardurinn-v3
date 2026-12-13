@@ -268,51 +268,113 @@ const NIGHT_CHARACTERS = (() => {
       kneeY:Math.round(40-lift*.48)
     };
   }
-  function deerLeg(c,p,frame,offset,hipX,hipY,hind,far) {
-    const q=legPose(frame,offset,hipX,hind);
-    const px=far?1:0,py=far?1:0;
-    const points=[[hipX+px,hipY],[q.kneeX+px,q.kneeY-py],[q.x+px,q.y-py]];
-    stroke(c,far?'#4a373e':'#503741',far?3:4,points);
-    stroke(c,far?p.coat:p.gloss,far?1.45:2.6,points);
-    if(!far) stroke(c,p.mane,1,[[hipX-1,hipY+3],[q.kneeX-1,q.kneeY],[q.x-1,q.y]]);
-    rect(c,far?'#3b3039':'#392a33',q.x+px-1,q.y-py-1,4,2);
-  }
+  // Draw the herd on a 56×51 grid. All joint coordinates end on whole pixels.
+  // Caching the twelve poses per coat keeps this work off the animation loop.
   function deerArt(c,p,frame) {
-    // A slow quadruped walk has the feet land in sequence, not in unison.
-    // Exaggerate the lifted hoof and contrast just enough to read at normal zoom.
-    const nod=[0,1,2,3,3,2,0,-1,-2,-2,-1,0][frame];
-    const reach=[0,0,1,2,2,1,0,-1,-1,-1,0,0][frame];
+    const ink='#352536', deep='#523543', cream='#ffe6b6', white='#fff5db';
+    const [band,trim]=[
+      ['#215157','#50cbbb'],['#713041','#ef5860'],['#3b395f','#9a94ef']
+    ][p.antlers-1];
+    const nod=[0,1,2,2,1,0,-1,-1,-2,-1,-1,0][frame];
+    const reach=[0,0,1,1,1,1,0,-1,-1,-1,0,0][frame];
     const sway=[0,0,1,1,1,0,0,0,-1,-1,-1,0][frame];
-    deerLeg(c,p,frame,6,14,33+sway,true,true);
-    deerLeg(c,p,frame,9,31,32+sway,false,true);
-    c.save();c.translate(0,sway);
-    poly(c,'#3d3137',[[4,23],[8,21],[11,22],[17,19],[28,21],[33,21],[37,22],[39,26],[37,30],[34,35],[28,37],[20,36],[14,34],[10,31],[6,30]]);
-    poly(c,p.coat,[[6,24],[14,24],[18,21],[27,22],[34,23],[37,26],[36,29],[33,34],[28,35],[19,34],[14,33],[11,29],[8,28]]);
-    poly(c,p.gloss,[[9,25],[16,24],[21,22],[28,23],[35,23],[34,26],[24,25],[20,27],[13,28],[10,27]]);
-    poly(c,'#ddc2a0',[[8,24-sway],[11,26-sway],[14,30],[12,32],[9,30]]);
-    poly(c,'#3d3137',[[31,30],[34,20+nod*.5],[37+reach,12+nod],[43+reach,13+nod],[44,24+nod*.5],[37,31],[33,35]]);
-    poly(c,p.coat,[[32,31],[36,21+nod*.5],[39+reach,14+nod],[42+reach,15+nod],[42,23+nod*.5],[36,31],[34,34]]);
-    poly(c,p.mane,[[39+reach,16+nod],[43+reach,18+nod],[40,24+nod*.5],[36,31],[32,34],[29,33],[32,29],[35,24]]);
-    if(p.antlers===3) {rect(c,'#97474a',37,22+Math.round(nod/2),2,2);rect(c,'#c49957',40,23+Math.round(nod/2),2,2);}
-    // Nodding head, ears and antlers travel together; the neck follows the motion.
-    c.save();c.translate(reach,nod);
-    poly(c,'#3d3137',[[36,14],[38,10],[45,11],[47,15],[51,16],[53,20],[49,23],[42,22],[37,19]]);
-    poly(c,p.coat,[[38,14],[41,12],[45,13],[47,17],[51,18],[51,20],[48,22],[42,20],[38,18]]);
-    poly(c,p.gloss,[[40,14],[37,10],[34,10+(frame===4?2:0)],[36,14],[40,16]]);
-    rect(c,'#eee2cc',43,16,2,2);rect(c,'#211d26',44,16,1,1);rect(c,'#3c2934',50,18,2,2);
-    for(let n=0;n<p.antlers;n++) {
-      const x=39+n*2,y=12-Math.floor(n/2);
-      stroke(c,'#634944',2,[[x,y],[x-1,8],[x-3,6],[x-3,3+n]]);
-      stroke(c,'#ab8969',1,[[x-1,8],[x+2,5],[x+2,4]]);
-      rect(c,'#ac947a',x-4,5+n,2,1);
+    const dot=(color,x,y,w=1,h=1)=>rect(c,color,x,y,w,h);
+    function patch(color,...pts){
+      const rows=pts.filter((_,i)=>i%2);
+      for(let y=Math.min(...rows);y<Math.max(...rows);y++){
+        const hits=[];
+        for(let i=0;i<pts.length;i+=2){
+          const j=(i+2)%pts.length, ay=pts[i+1],by=pts[j+1];
+          if((ay>y+.5)!==(by>y+.5))hits.push(Math.round(pts[i]+(pts[j]-pts[i])*(y+.5-ay)/(by-ay)));
+        }
+        hits.sort((a,b)=>a-b);
+        for(let i=0;i<hits.length;i+=2)dot(color,hits[i],y,hits[i+1]-hits[i]);
+      }
     }
-    c.restore();c.restore();
-    deerLeg(c,p,frame,0,14,32+sway,true,false);
-    deerLeg(c,p,frame,3,32,32+sway,false,false);
+    function thread(color,width,...points){
+      for(let i=2;i<points.length;i+=2){
+        const x=points[i-2],y=points[i-1],dx=points[i]-x,dy=points[i+1]-y;
+        const n=Math.max(1,Math.abs(dx),Math.abs(dy));
+        for(let j=0;j<=n;j++)dot(color,Math.round(x+j*dx/n),Math.round(y+j*dy/n),width,width);
+      }
+    }
+    function leg(hip,hind,far,offset){
+      const q=legPose(frame,offset,hip,hind);
+      const x=q.x, y=q.y-Number(far), k=q.kneeX, h=q.kneeY-Number(far);
+      const coat=far?deep:p.coat, hi=far?p.coat:p.gloss;
+      const thigh=hip+(hind?1:0);
+      // The hind hock angles back, the front fetlock bends forward.
+      const ankle=k+(hind?-2:1), ay=h+2;
+      thread(ink,3,k-1,h-1,ankle-1,ay-1,x-1,y-2);
+      thread(hi,1,k,h,ankle,ay,x,y-2);
+      patch(ink,thigh-4,29+sway,thigh+4,29+sway,k+2,h+1,k-2,h+1);
+      patch(coat,thigh-3,29+sway,thigh+3,29+sway,k+1,h,k-1,h);
+      thread(hi,2,thigh-2,31+sway,k-1,h-2);
+      dot(far?p.gloss:p.mane,x-1,y-3,3,2);
+      dot(ink,x-1,y-1,4,2);dot(ink,x,y,4,1);
+      dot(far?deep:'#916867',x+1,y-1,2);
+    }
+    leg(14,true,true,6);leg(30,false,true,9);
+    c.save();c.translate(0,sway);
+    // Rump, saddle and a short tail that flicks up on the last stride.
+    const flick=frame>8?2:0;
+    patch(ink,11,23,2,21-flick,3,26-flick,8,30,13,29);
+    patch(cream,10,24,3,22-flick,5,26-flick,9,27);
+    patch(ink,6,26,8,22,14,19,21,19,27,20,33,19,38,23,38,31,32,37,23,37,16,35,12,36,8,33);
+    patch(deep,7,26,10,22,15,20,20,20,27,21,33,20,37,24,36,31,31,36,22,36,17,34,12,35,9,32);
+    patch(p.coat,8,26,11,22,15,20,20,20,27,21,33,20,35,25,30,33,22,34,14,31,10,32);
+    patch(p.gloss,9,26,11,23,15,20,21,21,30,22,27,25,22,25,17,26,13,29);
+    thread(p.mane,1,11,23,15,21,20,21,25,22);
+    patch(cream,8,25,10,23,11,27,14,29,13,32,10,31);
+    patch(p.mane,18,32,24,34,32,32,30,35,23,36,20,35);
+    dot(p.mane,14,23,2);dot(p.mane,18,24,2);dot(p.mane,21,23);
+    dot(p.gloss,22,27,3);dot(p.gloss,16,28,2);
+    c.restore();
+    leg(13,true,false,0);leg(31,false,false,3);
+    // The mane overlaps the shoulder but the chest follows the moving head.
+    const chin=20+nod;
+    patch(ink,26,24+sway,34+reach,14+nod,42+reach,15+nod,43,chin+3,41,29,38,30,38,33,34,33,32,37,28,34);
+    patch(p.gloss,25,24+sway,36+reach,14+nod,42+reach,17+nod,41,chin+3,39,28,34,32,32,35,27,32);
+    patch(p.coat,24,25+sway,35+reach,16+nod,39,chin,33,27,30,33,28,31);
+    patch(p.mane,31,28,38,chin-3,42,chin,41,26,38,28,39,30,35,30,33,34,30,33);
+    patch(cream,36,25,40,chin-1,42,chin,40,26,37,29,37,27,34,29);
+    thread(white,1,41,chin,40,24,37,26);
+    // The coloured bands identify the same animals after the gate opens.
+    const sy=21+Math.round(nod/2);
+    thread(band,3,31,sy-2,36,sy+1,41,sy+2);
+    thread(trim,1,31,sy-1,36,sy+2,42,sy+3);
+    dot(ink,38,sy+4,5,5);dot('#c17631',39,sy+4,3,4);
+    dot('#ffd054',39,sy+5,3,2);dot(white,39,sy+5);dot('#ffe599',38,sy+7,5);
+    c.save();c.translate(reach,nod);
+    // Swept antlers, each silhouette legible against the snow.
+    const rack=p.antlers;
+    function tine(...points){
+      thread('#4d3034',2,...points);
+      thread('#ce9860',1,...points);
+      dot(cream,points.at(-2),points.at(-1));
+    }
+    tine(42,14,43,9,46,8,47,5);
+    if(rack>=2)tine(43,10,41,6,41,4);
+    tine(39,14,37,10,30,8,27,5,27,3);
+    tine(32,8,32,5,30,3);
+    if(rack>=2)tine(37,10,35,6,36,3);
+    if(rack===3){tine(30,8,24,8,21,5);tine(46,8,50,7,50,4);}
+    patch(ink,40,14,35,12,31,12,32,17,36,19,39,18);
+    patch(p.mane,38,15,32,13,34,17,37,18);
+    dot('#a35d54',34,15,3,2);
+    patch(ink,36,15,39,11,45,11,48,15,49,17,53,18,54,21,51,24,45,24,40,22,37,19);
+    patch(p.coat,37,15,40,12,44,12,47,15,48,18,52,19,52,22,49,23,44,22,39,19);
+    patch(p.gloss,38,15,40,12,44,12,46,15,42,14,39,18);
+    patch(p.mane,41,19,46,17,51,19,51,22,48,23,43,22);
+    dot(cream,42,14,4);dot(ink,42,15,3,4);dot(white,42,15);dot('#a96937',44,18);
+    dot('#edac79',40,19,3);
+    dot(ink,49,18,5,3);dot(ink,50,20,3,2);dot('#967073',50,18,2);
+    dot(cream,45,20,4);dot(ink,46,21,4);dot(white,47,22,3);
+    c.restore();
   }
   function drawReindeer(ctx, deer, {x,y,scale=1,flip=false}) {
     const p=profiles[deer.i]; if(!p) return false;
-    const w=33*scale*p.size, h=29*scale*p.size;
+    const w=36*scale*p.size, h=33*scale*p.size;
     ctx.save(); ctx.translate(Math.round(x),Math.round(y));
     ctx.fillStyle='rgba(43,56,80,.23)';ctx.beginPath();ctx.ellipse(0,0,w*.39,h*.08,0,0,TAU);ctx.fill();
     if(flip) ctx.scale(-1,1);

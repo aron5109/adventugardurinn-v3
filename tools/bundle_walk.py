@@ -20,7 +20,7 @@ def source_text(match):
 def embedded_asset(match):
     path = SOURCE / match[0]
     data = base64.b64encode(path.read_bytes()).decode("ascii")
-    mime = {".woff":"font/woff", ".webp": "image/webp", ".mp3": "audio/mpeg", ".wav": "audio/wav"}[path.suffix]
+    mime = {".png":"image/png", ".woff":"font/woff", ".webp": "image/webp", ".mp3": "audio/mpeg", ".wav": "audio/wav"}[path.suffix]
     return f"data:{mime};base64,{data}"
 
 
@@ -28,7 +28,7 @@ def build_html():
     html = (SOURCE / "gardur.html").read_text(encoding="utf-8")
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', source_text, html)
     html = re.sub(r'<script src="([^"]+)"></script>', source_text, html)
-    html = re.sub(r"\.\./assets/[\w/-]+\.(?:webp|mp3|wav|woff)", embedded_asset, html)
+    html = re.sub(r"\.\./assets/[\w/-]+\.(?:png|webp|mp3|wav|woff)", embedded_asset, html)
     # Keep the licence available even when the HTML is separated from the repository.
     licence = (ROOT / "LICENSE").read_text(encoding="utf-8").strip()
     if "--" in licence:

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
-const types = {'.woff':'font/woff','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
+const types = {'.png':'image/png','.woff':'font/woff','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8','.webp':'image/webp','.wav':'audio/wav','.mp3':'audio/mpeg'};
 http.createServer((req,res)=>{
   const file = req.url.split('?')[0].replace(/^\/(?:prototype\/)?/,'') || 'gardur.html';

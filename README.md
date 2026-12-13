@@ -10,6 +10,12 @@ Til að spila án nets skaltu sækja [demo/gonguprofun.html](demo/gonguprofun.ht
 
 Til að keyra úr frumkóða skaltu nota Node.js og skrifa `npm start` í rót verkefnisins. Opnaðu síðan [leikinn á eigin vél](http://127.0.0.1:3000/).
 
+## Úr garðinum
+
+![Hreindýrin þrjú í gerðinu, krakkarnir í snjónum, fólkið á skautasvellinu og Jólakötturinn á göngu.](docs/gardurinn-v3.png)
+
+[Skoða persónurnar í þremur útgáfum leiksins](docs/myndefni-v3.png). Sjálfgefinn aðdráttur er 150%. Ef þú hefur vistað aðra stillingu má breyta henni í hléi með **Esc → Aðdráttur**.
+
 ## Vaktin
 
 Gully getur hringt í Raven eftir aðstoð og sinnt öðrum erindum á meðan. Raven er fljótari á fæti og sækir kerruna sjálfur. Bæði geta leyst öll níu verkefnin.
