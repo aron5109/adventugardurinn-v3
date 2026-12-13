@@ -1,0 +1,47 @@
+# Þróun og útgáfa
+
+## Skrár
+
+| Slóð | Hlutverk |
+| --- | --- |
+| [prototype/gardur.html](prototype/gardur.html) | Upphafsskjár, val, strigi, stjórntæki og röð forrita |
+| [prototype/park/gardur.js](prototype/park/gardur.js) | Leikklukka, atvik, samskipti og teikning |
+| [camera.js](prototype/park/camera.js) | Viðmið, eftirfylgd og sjónarhorn |
+| [navigation.js](prototype/park/navigation.js) | Gönguleiðir, aðkomupunktar og leiðarval á korti |
+| [shift.js](prototype/park/shift.js) | Tilkynningar, lýsing, gullstjörnur, tímasetning kasta og met |
+| [gardur.css](prototype/park/gardur.css) og [menu.css](prototype/menu.css) | Viðmót, hlé, snertistýring og persónuval |
+| [docs/GULLY-SPRITES.md](docs/GULLY-SPRITES.md) og [docs/RAVEN-SPRITES.md](docs/RAVEN-SPRITES.md) | Frumrammar og festipunktar persóna |
+
+## Smíði og próf
+
+Notaðu Node.js 22 eða nýrra og Python 3.11 eða nýrra. Leikurinn sjálfur þarf einungis vafra. Playwright, Pillow og FontTools eru verkfæri fyrir þróun.
+
+```sh
+npm install --no-package-lock
+npx playwright install chromium
+python3 -m pip install -r requirements-dev.txt
+npm run build
+npm run lint
+npm run test:assets
+npm test
+```
+
+Ef Chromium er þegar uppsett má skilgreina `CHROMIUM_PATH` með fullri slóð á keyrsluskrána. Á Windows má keyra Python-skipanirnar sérstaklega með `python`. Þú getur stillt `JOBS=1` á vél með lítið vinnsluminni.
+
+- `npm test -- v3_` keyrir nýju prófin á hreyfingu, leiðsögn, köstum og heilum vöktum. `npm test` staðfestir fyrst að HTML-skráin sé í samræmi við frumkóðann.
+- `npm run test:soak -- 810` prófar samfellda keyrslu, hlé, tímamörk og endurræsingu í 810 sekúndur. Talan er í rauntíma.
+- `REALTIME_PAIRS=1 node tools/check_v3_shift.cjs` spilar öll níu verkefnin með báðum persónum í rauntíma. Án umhverfisbreytunnar keyrir prófið tvær stuttar og tvær langar vaktir með hraðari klukku.
+- Prófanavalmyndin í stillingum birtist á [staðbundinni prófunarslóð](http://127.0.0.1:3000/?debug=1). Þar má kalla fram snjóbyl, fokið skraut, ísbjörn og snjókarl. T sýnir talblöðrur. Met vistast ekki í prófunarham.
+- Við breytingar á myndum eða letri skaltu keyra viðeigandi smíðaforrit í `tools/` og síðan endurbyggja HTML-skrána. Samanburður mynda byggir á sömu útgáfu myndasafns og sama WebP-kóðara.
+
+## Ný einkageymsla á GitHub
+
+Þetta eintak er sjálfstætt Git-verkefni. Afþjappaðu möppunni með Git-sögunni og opnaðu hana í skipanalínu. Staðfestu að `git status` sýni greinina `main` og að GitHub CLI sé skráð inn sem `aron5109` á github.com. Ef innskráningu vantar má nota `gh auth login`.
+
+```sh
+npm run github:private
+```
+
+Skipunin býr til **aron5109/adventugardurinn-v3** sem einkageymslu, sendir breytingasöguna og ber auðkenni nýjustu breytingar saman við greinina á GitHub. Hún stöðvast ef annað Git-verkefni er opið í stað þessarar möppu, ef óvistaðar breytingar finnast eða ef tenging við aðra geymslu er þegar til. Ekki reyna að stofna geymsluna aftur ef hún er þegar til. Engin sjálfvirk birting á GitHub Pages fylgir verkefninu.
+
+© 2026 Aron Þór Guðmundsson. Allur réttur áskilinn. Sjá [LICENSE](LICENSE).

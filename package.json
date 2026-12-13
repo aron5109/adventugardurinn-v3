@@ -9,7 +9,10 @@
     "start": "node server.js",
     "build": "python3 tools/bundle_walk.py",
     "lint": "node --check server.js && node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');for(const f of fs.readdirSync('prototype/park').filter(x=>x.endsWith('.js'))){cp.execFileSync(process.execPath,['--check',path.join('prototype/park',f)],{stdio:'inherit'});}\"",
-    "test": "node tools/test.cjs"
+    "test": "node tools/test.cjs",
+    "github:private": "node tools/publish-private.cjs",
+    "test:soak": "node tools/soak.cjs",
+    "test:assets": "python3 tools/sprites.py && python3 tools/build_walk_art.py --check && python3 tools/build_shop_art.py --check && python3 tools/build_incident_art.py --check && python3 tools/build_font.py --check"
   },
   "license": "UNLICENSED",
   "author": "Aron Þór Guðmundsson",

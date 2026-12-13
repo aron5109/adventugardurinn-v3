@@ -18,4 +18,4 @@ http.createServer((req,res)=>{
     res.writeHead(200,{'Content-Type':type,'Content-Length':data.length,'Cache-Control':'no-cache'});
     res.end(data);
   });
-}).listen(port,host,()=>console.log('Aðventugarðurinn · http://'+host+':'+port));
+}).listen(port,host,function(){console.log('Aðventugarðurinn · http://'+host+':'+this.address().port);});
