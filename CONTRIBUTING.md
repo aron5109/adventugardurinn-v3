@@ -41,14 +41,16 @@ Við breytingar á gögnum skaltu staðfesta uppruna og réttindi, uppfæra [ré
 
 Til að bera saman vinnslutíma í upphafi vaktar, á göngu og við eld má keyra `node tools/profile.cjs`. Niðurstöðurnar sýna millisekúndur við keyrslu í Chromium. Þær segja ekkert um skjátíðni síma.
 
-## Ný einkageymsla á GitHub
+## Einkageymsla á GitHub
 
-Þetta eintak er sjálfstætt Git-verkefni. Afþjappaðu möppunni með Git-sögunni og opnaðu hana í skipanalínu. Staðfestu að `git status` sýni greinina `main` og að GitHub CLI sé skráð inn sem `aron5109` á github.com. Ef innskráningu vantar má nota `gh auth login`.
+Sæktu [adventugardurinn-v3](https://github.com/aron5109/adventugardurinn-v3) með Git-aðgangi sem hefur heimild til að lesa geymsluna.
 
 ```sh
-npm run github:private
+git clone https://github.com/aron5109/adventugardurinn-v3.git
+cd adventugardurinn-v3
+git status -sb
 ```
 
-Skipunin býr til **aron5109/adventugardurinn-v3** sem einkageymslu, sendir breytingasöguna og ber auðkenni nýjustu breytingar saman við greinina á GitHub. Hún stöðvast ef annað Git-verkefni er opið í stað þessarar möppu, ef óvistaðar breytingar finnast eða ef tenging við aðra geymslu er þegar til. Ekki reyna að stofna geymsluna aftur ef hún er þegar til. Engin sjálfvirk birting á GitHub Pages fylgir verkefninu.
+Aðalgreinin heitir `main`. Geymslan er lokuð og leikurinn er ekki birtur sjálfkrafa á vefnum. Skipunin `npm run github:private` var gerð fyrir fyrsta flutning úr sjálfstæðu Git-eintaki. Geymslan er þegar til og sú skipun er óþörf.
 
 © 2026 Aron Þór Guðmundsson. Allur réttur áskilinn. Sjá [LICENSE](LICENSE).

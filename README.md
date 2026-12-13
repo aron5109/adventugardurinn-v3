@@ -33,7 +33,7 @@ Gully getur hringt í Raven eftir aðstoð og sinnt öðrum erindum á meðan. R
 
 - [Game bible](GAME_BIBLE.md) lýsir takti leiksins, myndavél, viðmóti, hljóði og prófunum.
 - [Leiksvæði](docs/LEIKSVAEDI.md) og [atvik](docs/ATVIK.md) skýra hvernig verkefni tengjast stöðum.
-- [Þróun og einkageymsla](CONTRIBUTING.md) útskýrir smíði, prófanir og stofnun nýrrar einkageymslu.
+- [Þróun og einkageymsla](CONTRIBUTING.md) útskýrir hvernig á að sækja verkefnið, smíða leikinn og keyra prófanir.
 - [Spilaprófanir](docs/SPILAPROF.md) sýna árangur við ólíka stýringu og skjástærðir.
 - [Staða](docs/STATUS.md) og [vinnuskrá](docs/WORKLOG.md) geyma niðurstöður.
 
