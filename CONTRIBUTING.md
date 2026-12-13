@@ -41,9 +41,9 @@ Við breytingar á gögnum skaltu staðfesta uppruna og réttindi, uppfæra [ré
 
 Til að bera saman vinnslutíma í upphafi vaktar, á göngu og við eld má keyra `node tools/profile.cjs`. Niðurstöðurnar sýna millisekúndur við keyrslu í Chromium. Þær segja ekkert um skjátíðni síma.
 
-## Einkageymsla á GitHub
+## GitHub og vefútgáfa
 
-Sæktu [adventugardurinn-v3](https://github.com/aron5109/adventugardurinn-v3) með Git-aðgangi sem hefur heimild til að lesa geymsluna.
+Sæktu [adventugardurinn-v3](https://github.com/aron5109/adventugardurinn-v3) með Git.
 
 ```sh
 git clone https://github.com/aron5109/adventugardurinn-v3.git
@@ -51,6 +51,6 @@ cd adventugardurinn-v3
 git status -sb
 ```
 
-Aðalgreinin heitir `main`. Geymslan er lokuð og leikurinn er ekki birtur sjálfkrafa á vefnum. Skipunin `npm run github:private` var gerð fyrir fyrsta flutning úr sjálfstæðu Git-eintaki. Geymslan er þegar til og sú skipun er óþörf.
+Aðalgreinin heitir `main`. GitHub Pages birtir [leikinn](https://aron5109.github.io/adventugardurinn-v3/) úr rót `gh-pages`. Við útgáfu skal afrita prófaða skrá úr `demo/gonguprofun.html` í `index.html` á þeirri grein og bera saman gátsummur. Varðveittu `.nojekyll`, `404.html` og `LICENSE.txt`. Staðfestu að birtingin klárist í [GitHub Actions](https://github.com/aron5109/adventugardurinn-v3/actions) og prófaðu að hefja vakt á vefnum.
 
 © 2026 Aron Þór Guðmundsson. Allur réttur áskilinn. Sjá [LICENSE](LICENSE).

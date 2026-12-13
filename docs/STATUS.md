@@ -1,12 +1,12 @@
 # Staða v3 · 13. desember 2026
 
-Leikurinn er í [einkageymslunni adventugardurinn-v3](https://github.com/aron5109/adventugardurinn-v3) á greininni `main`. Upprunaverkefnið er óbreytt. Sæktu [HTML-skrána](../demo/gonguprofun.html) og opnaðu hana í vafra til að spila án nettengingar. Fyrir GitHub Pages er sjálfstæða útgáfan á [greininni gh-pages](https://github.com/aron5109/adventugardurinn-v3/tree/gh-pages).
+Leikurinn er í [opnu geymslunni adventugardurinn-v3](https://github.com/aron5109/adventugardurinn-v3) á greininni `main`. Upprunaverkefnið er óbreytt. Sæktu [HTML-skrána](../demo/gonguprofun.html) og opnaðu hana í vafra til að spila án nettengingar. Fyrir GitHub Pages er sjálfstæða útgáfan á [greininni gh-pages](https://github.com/aron5109/adventugardurinn-v3/tree/gh-pages).
 
 ## GitHub Pages
 
-Í [stillingum GitHub Pages](https://github.com/aron5109/adventugardurinn-v3/settings/pages) á að velja **Deploy from a branch**, greinina **gh-pages** og möppuna **/ (root)**. Eftir virkjun er hægt að [spila Aðventugarðinn í vafra](https://aron5109.github.io/adventugardurinn-v3/).
+Í [stillingum GitHub Pages](https://github.com/aron5109/adventugardurinn-v3/settings/pages) er birtingin tengd við **Deploy from a branch**, greinina **gh-pages** og möppuna **/ (root)**. [Spila Aðventugarðinn í vafra](https://aron5109.github.io/adventugardurinn-v3/).
 
-Birtingargreinin inniheldur aðeins `index.html`, `LICENSE.txt` og `.nojekyll`. Sjálfstæða leikjaskráin inniheldur keyrslukóða, myndir og hljóð. Allir sem opna síðuna geta sótt skrána. Þróunargögn og vinnuskrár eru áfram í einkageymslunni.
+Birtingargreinin inniheldur aðeins `index.html`, `404.html`, `LICENSE.txt` og `.nojekyll`. Sjálfstæða leikjaskráin inniheldur keyrslukóða, myndir og hljóð. Allir sem opna síðuna geta sótt skrána. Frumkóði og þróunargögn á `main` eru líka sýnileg almenningi. [Notkunarskilmálar](../LICENSE) fylgja báðum útgáfum.
 
 Við næstu útgáfu þarf að uppfæra `index.html` á `gh-pages` með prófaðri útgáfu af `demo/gonguprofun.html` á `main`. Þetta gerist ekki sjálfkrafa.
 

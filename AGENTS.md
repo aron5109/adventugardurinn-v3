@@ -7,6 +7,6 @@ Lestu [núverandi stöðu](docs/STATUS.md) og [leikjahandbókina](GAME_BIBLE.md)
 - Haltu samræmdum ramma utan um skilaboð, samtöl, kort og valkosti. Fylgdu leiðbeiningum um hlé, skertar hreyfingar og lyklaborð. Notaðu eitt tímakerfi fyrir verkefni og aðgerðir.
 - Sjá [þróunarleiðbeiningar](CONTRIBUTING.md) um próf. Skráðu niðurstöðu og afmörkun þeirra. Gerðu greinarmun á hermdum skjá og raunverulegu tæki.
 - Varðveittu vinnu annarra og réttindamerkingar. Uppfærðu stöðu og vinnuskrá við lok hvers áfanga. Gerðu litlar, sjálfstæðar breytingar í Git.
-- Geymslan á að vera lokuð. Vefbirting er sérstök ákvörðun eiganda.
+- Eigandi hefur opnað v3 og valið GitHub Pages. Birta skal prófaða leikjaskrá á `gh-pages`. Breytingar á aðgangi að geymslunni eru ákvörðun eiganda.
 
 © 2026 Aron Þór Guðmundsson. Allur réttur áskilinn.

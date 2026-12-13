@@ -4,7 +4,9 @@ Gully er undir ljósbogunum. Það er mínúta í fyrsta útkall, jólatréð lo
 
 ## Byrja að spila
 
-Opnaðu [demo/gonguprofun.html](demo/gonguprofun.html) í vafra. Öll grafík, letur og hljóð fylgja skránni. Þú getur spilað án nettengingar eða uppsetningar.
+**[Spila Aðventugarðinn í háska](https://aron5109.github.io/adventugardurinn-v3/)**
+
+Til að spila án nets skaltu sækja [demo/gonguprofun.html](demo/gonguprofun.html) og opna skrána í vafra. Öll grafík, letur og hljóð fylgja skránni.
 
 Til að keyra úr frumkóða skaltu nota Node.js og skrifa `npm start` í rót verkefnisins. Opnaðu síðan [leikinn á eigin vél](http://127.0.0.1:3000/).
 
@@ -33,7 +35,7 @@ Gully getur hringt í Raven eftir aðstoð og sinnt öðrum erindum á meðan. R
 
 - [Game bible](GAME_BIBLE.md) lýsir takti leiksins, myndavél, viðmóti, hljóði og prófunum.
 - [Leiksvæði](docs/LEIKSVAEDI.md) og [atvik](docs/ATVIK.md) skýra hvernig verkefni tengjast stöðum.
-- [Þróun og einkageymsla](CONTRIBUTING.md) útskýrir hvernig á að sækja verkefnið, smíða leikinn og keyra prófanir.
+- [Þróun og útgáfa](CONTRIBUTING.md) útskýrir hvernig á að sækja verkefnið, smíða leikinn og keyra prófanir.
 - [Spilaprófanir](docs/SPILAPROF.md) sýna árangur við ólíka stýringu og skjástærðir.
 - [Staða](docs/STATUS.md) og [vinnuskrá](docs/WORKLOG.md) geyma niðurstöður.
 
