@@ -33,6 +33,7 @@ Ef Chromium er þegar uppsett má skilgreina `CHROMIUM_PATH` með fullri slóð 
 - `WALK_CHARACTER=Gully WALK_HZ=60 WALK_RATE=5 node tools/check_v3_corners.cjs` prófar göngu með fimm stefnubreytingum á sekúndu. Velja má Gully eða Raven, skjátíðni 30, 60 eða 120 og tíðni innsláttar 5, 10, 15 eða 30. Prófið endurtekur einnig beygjuna við hreindýragerðið níu sinnum.
 - `npm run test:soak -- 810` prófar samfellda keyrslu, hlé, tímamörk og endurræsingu í 810 sekúndur. Talan er í rauntíma.
 - `REALTIME_PAIRS=1 node tools/check_v3_shift.cjs` spilar öll níu verkefnin með báðum persónum í rauntíma. Án umhverfisbreytunnar keyrir prófið tvær stuttar og tvær langar vaktir með hraðari klukku.
+- `TOUCH_ONLY=1 node tools/check_v3_shift.cjs` prófar vaktir Gully og Raven á hermdum snertiskjá í rauntíma. Prófið dregur fingur yfir stýripúðann og snertir hnappa þar sem þeir birtast. Það stöðvast ef annar hlutur hylur miðju hnapps. Ein keyrsla tekur tæpar 19 mínútur. Með `TOUCH_ONLY=1 REALTIME_PAIRS=6 node tools/check_v3_shift.cjs` fást sex skjástærðir í báðum hreyfistillingum.
 - Prófanavalmyndin í stillingum birtist á [staðbundinni prófunarslóð](http://127.0.0.1:3000/?debug=1). Þar má kalla fram snjóbyl, fokið skraut, ísbjörn og snjókarl. T sýnir talblöðrur. Met vistast ekki í prófunarham.
 - Við breytingar á myndum eða letri skaltu keyra viðeigandi smíðaforrit í `tools/` og síðan endurbyggja HTML-skrána. Samanburður mynda byggir á sömu útgáfu myndasafns og sama WebP-kóðara.
 

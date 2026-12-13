@@ -4,9 +4,13 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs'),{createHash}=require('node:crypto');
-const repeats=Number(process.env.REALTIME_PAIRS||0);
+const touch=process.env.TOUCH_ONLY==='1';
+const repeats=Number(process.env.REALTIME_PAIRS||(touch?1:0));
+assert.ok(Number.isInteger(repeats)&&repeats>=(touch?1:0),'Use a whole number of pairs. Touch runs use real time.');
 const realtime=repeats>0;
-const viewports=[[1280,720],[390,844],[690,320],[320,568],[1440,900],[1024,768]];
+const viewports=touch?
+  [[390,844],[690,320],[320,568],[844,390],[568,320],[412,915]]:
+  [[1280,720],[390,844],[690,320],[320,568],[1440,900],[1024,768]];
 const {pathToFileURL}=require('node:url');
 
 // Exercise real walking, collisions, needs, job scheduling, action dispatch,
@@ -14,7 +18,27 @@ const {pathToFileURL}=require('node:url');
 async function main(){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try{
-    const page=await browser.newPage({viewport:{width:840,height:550}});
+    const page=await browser.newPage(touch?
+      {viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:
+      {viewport:{width:840,height:550}});
+    const choose=selector=>touch?page.tap(selector):page.click(selector);
+    let events=0;
+    if(touch){
+      const cdp=await page.context().newCDPSession(page);
+      let touching=false;
+      await page.exposeFunction('padAt',async point=>{
+        const type=point?(touching?'touchMove':'touchStart'):'touchEnd';
+        if(!point&&!touching)return;
+        touching=!!point;
+        await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[{x:point.x,y:point.y,id:1}]:[]});
+        events++;
+      });
+      await page.exposeFunction('tapAt',async({x,y})=>{
+        if(touching)throw Error('Tap while holding the pad');
+        await page.touchscreen.tap(x,y);
+        events++;
+      });
+    }
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.text().startsWith('ROUTE '))console.log(m.text());});
@@ -30,13 +54,13 @@ async function main(){
       }
       const hash=url.startsWith('file:')?createHash('sha256').update(fs.readFileSync(target)).digest('hex').slice(0,12):url;
       if(hash!==build||(realtime&&index%viewports.length===0)){
-        await page.goto(url);await page.click('#begin');build=hash;
+        await page.goto(url);await choose('#begin');build=hash;
       }
       console.log('START',new Date().toISOString(),index+1,mode,build,page.viewportSize());
       const role=mode.includes('raven')?'raven':'gully';
-      await page.locator('label[for="'+(role==='raven'?'Raven':'Gully')+'"]').click();
-      await page.click('#confirm');
-      const run=await page.evaluate(async({all,realtime})=>{
+      await choose('label[for="'+(role==='raven'?'Raven':'Gully')+'"]');
+      await choose('#confirm');
+      const run=await page.evaluate(async({all,realtime,touch})=>{
         let now=lastTime||1000,frames=0;
         const paint=draw,overlays=drawSpeech;
         if(!realtime){
@@ -50,7 +74,7 @@ async function main(){
             frames++;tick(now+=dt*1000);cancelAnimationFrame(animationId);return;
           }
           // In endurance mode the renderer owns the clock, including every
-          // frame, audio cue and overlay. Use only button and keyboard input.
+          // frame, audio cue and overlay. Use touch or keyboard input.
           const until=clock+dt-.005,wall=performance.now();
           do{
             await new Promise(requestAnimationFrame);
@@ -69,12 +93,39 @@ async function main(){
           verify(ready(),'Timed out waiting for '+ready);
         };
         const key=(k,down)=>scene.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:k,bubbles:true,cancelable:true}));
-        const press=k=>{key(k,true);key(k,false);};
+        let prev='';
+        async function padMove(set){
+          const dirs=[...set].sort().join('');
+          if(prev===dirs)return;
+          if(!touch){
+            for(const k of prev)if(!dirs.includes(k))key(k,false);
+            for(const k of dirs)if(!prev.includes(k))key(k,true);
+            prev=dirs;return;
+          }
+          prev=dirs;
+          const b=pad.getBoundingClientRect();
+          verify(b.width>0&&b.height>0,'Pad visible');
+          const x=b.x+b.width*(.5+(Number(dirs.includes('d'))-Number(dirs.includes('a')))*.31);
+          const y=b.y+b.height*(.5+(Number(dirs.includes('s'))-Number(dirs.includes('w')))*.31);
+          await window.padAt(dirs?{x,y}:null);
+        }
+        async function tap(node){
+          verify(!!node,'Button is present');
+          if(!touch){node.click();return;}
+          const box=node.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
+          const top=document.elementFromPoint(x,y);
+          verify(box.width&&box.height&&node.contains(top),'Button is obscured '+node.textContent+' by '+top?.outerHTML.slice(0,110));
+          await window.tapAt({x,y});
+        }
+        const press=async k=>{
+          if(!touch){key(k,true);key(k,false);return;}
+          const n=nightChoices.findIndex((o,i)=>!o.disabled&&(k==='e'?['trailer','phone','kamar'].includes(o.id):k==='f'?!['trailer','phone','kamar'].includes(o.id):String(i+1)===k));
+          verify(n>=0,'Action unavailable '+k);await tap(nightButtons[n]);
+        };
         const log=name=>console.log('ROUTE '+player.character+' '+elapsed()+' s '+name);
         const nav=createGuideRoute(canWalk,(a,b)=>winterRoamers.detour(a,b));
         const moveTo=async(goal,radius,name)=>{
           nav.reset();
-          const held=new Set();
           let count=0;
           while(Math.hypot(player.x-goal.x,player.y-goal.y)>radius){
             const points=nav.path(player,goal,name,winterDeer.gateClosed);
@@ -85,11 +136,10 @@ async function main(){
             const desired=new Set();
             if(Math.abs(x)>Math.abs(y)*.415)desired.add(x>0?'d':'a');
             if(Math.abs(y)>Math.abs(x)*.415)desired.add(y>0?'s':'w');
-            for(const k of [...held])if(!desired.has(k)){key(k,false);held.delete(k);}
-            for(const k of desired)if(!held.has(k)){key(k,true);held.add(k);}
+            await padMove(desired);
             await tickOnce(points.length>1&&Math.hypot(dx,dy)<12?.024:.066);
           }
-          for(const k of held)key(k,false);
+          await padMove([]);
           await tickOnce(.02);log(name);
         };
         await tickOnce();
@@ -101,27 +151,27 @@ async function main(){
         await wait(()=>activeTasks.has('toilet'));
         const gully=player.character==='gully';
         await moveTo(gully?NIGHT_KAMAR.door:WINTER_TRAILER.config.park,13,'First job');
-        press('e');
+        await press('e');
         if(gully){
           verify($('#phone-dialog').open,'Phone opens');
-          $('#call-raven').click();
+          await tap($('#call-raven'));
         }
         await wait(()=>rewardedTasks.has('toilet'));log('First job completed');
         await moveTo(PLACES.find(p=>p.id===1),25,'Tree');
         await wait(()=>nightEvents.tree==='sparks');
-        press('f');await tickOnce();verify(rewardedTasks.has('tree'),'Tree saved');
+        await press('f');await tickOnce();verify(rewardedTasks.has('tree'),'Tree saved');
         if(all){
           // Long route. Every event starts from its normal scheduler. Complete
           // all nine jobs before the final hand-in without setting any flags.
           const act=async id=>{
             const n=nightChoices.findIndex(o=>o.id===id&&!o.disabled);
             verify(n>=0&&n<=2,'Missing action '+id);
-            press(String(n+1));await tickOnce(.02);
+            await press(String(n+1));await tickOnce(.02);
           };
           const hold=async(k,until)=>{
-            key(k,true);
+            await padMove([k]);
             for(let i=0;i<240&&!until();i++)await tickOnce(.05);
-            key(k,false);await tickOnce(.02);verify(until(),'Indoor movement '+k);
+            await padMove([]);await tickOnce(.02);verify(until(),'Indoor movement '+k);
           };
           const costume=async()=>{
             await moveTo(NIGHT_KAMAR.door,11,'Cabin');
@@ -176,24 +226,29 @@ async function main(){
           await costume();verify(rewardedTasks.has('bear'),'Costume returned');
         }
         await moveTo(extinguisherStand,18,'Tool');
-        press('f');await tickOnce();verify(hasExtinguisher,'Tool picked up');
+        await press('f');await tickOnce();verify(hasExtinguisher,'Tool picked up');
         await wait(()=>grylaTaskActive(),160);
         await moveTo(roamingGryla(),24,'Grýla');
-        press('f');await wait(()=>extinguisherReturn==='gryla',3);
+        await press('f');await wait(()=>extinguisherReturn==='gryla',3);
         await moveTo(extinguisherStand,19,'Hand-in');
-        press('f');await tickOnce();
+        await press('f');await tickOnce();
         verify(!active&&lossDialog.open&&lossDialog.dataset.outcome==='win','Win');
         if(!realtime){draw=paint;drawSpeech=overlays;}
         return {role:player.character,frames,time:elapsed(),stars:starWalk.count,jobs:[...rewardedTasks],distance:Math.round(player.step)};
-      },{all:mode.startsWith('all'),realtime});
+      },{all:mode.startsWith('all'),realtime,touch});
       assert.deepEqual(errors,[]);
+      if(touch){
+        assert.ok(events>0,'Expected touch events');
+        run.touchEvents=events;
+        events=0;
+      }
       console.log('PASS',new Date().toISOString(),JSON.stringify(run));
       assert.equal(run.role,role);
       if(mode.startsWith('all'))assert.deepEqual(run.jobs,['toilet','tree','flag','snowballs','deer','craft','snowman','bear','gryla']);
       else assert.deepEqual(run.jobs,['toilet','tree','gryla']);
       assert.equal(run.stars,5);
       assert.ok(run.distance>1500);
-      await page.click('#game-loss-restart');
+      await choose('#game-loss-restart');
       assert.ok(await page.isVisible('#picker'));
     }
     assert.deepEqual(errors,[]);

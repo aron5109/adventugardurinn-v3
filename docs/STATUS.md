@@ -16,7 +16,7 @@ Leikurinn er sjálfstætt Git-verkefni á greininni `main`. Upprunaverkefnið er
 
 Sjá [þróunarleiðbeiningar](../CONTRIBUTING.md) um uppsetningu og skipanir. Gátsumma sjálfstæðu útgáfunnar er SHA-256 `803f2db9d60250f4b34280e54279810199e327426d5d0dc820e2f5abcca59bc0`.
 
-Langtímaprófið notar stýringu með örvum eða WASD og velur aðgerðir á sama hátt og leikmaður. Prófið les hnit og stöðu verkefna til að ákveða næstu skref. Tímarnir sýna að hægt er að ljúka vakt. Eftir er að prófa með nýjum leikmönnum sem þekkja ekki garðinn.
+Langtímaprófið styður lyklaborð og snertiskjá. Bæði Gully og Raven luku níu verkefnum með fimm stjörnur í prófi þar sem einungis var notast við snertingu í hermun. Prófið les hnit og stöðu verkefna til að ákveða næstu skref. Tímarnir sýna að hægt er að ljúka vakt. Eftir er að prófa með nýjum leikmönnum sem þekkja ekki garðinn.
 
 ## Einkageymsla
 
