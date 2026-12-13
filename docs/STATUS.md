@@ -6,11 +6,17 @@ Leikurinn er sjálfstætt Git-verkefni á greininni `main`. Upprunaverkefnið er
 
 - Bæði Gully og Raven geta lokið öllum níu verkefnunum og safnað fimm gullstjörnum í sömu vakt. Einnig er hægt að ljúka vaktinni fyrr.
 - Allar 256 leiðir milli staða stóðust árekstrarpróf. Jafn gönguhraði mældist við 30, 60 og 120 uppfærslur á sekúndu. Snerting var prófuð með tveimur fingrum í hermun.
-- Útgáfa sem innihélt leiðsögn og met stóðst allar 66 prófunarskrár. Sjálfstæða útgáfan virkaði án nets og frumkóðaútgáfan á staðbundnum þjóni.
+- Afþjappað eintak af breytingu `b94b0bf` stóðst allar 68 prófunarskrár í einni keyrslu. Sjálfstæða útgáfan virkaði án nets og frumkóðaútgáfan á staðbundnum þjóni.
 - Eftir hraðabætur og hljóðstillingar stóðust próf á letri, myndrömmum, uppruna og gátsummum 126 skráa. Vinnuskrá geymir samanburð á hraða.
 - Gangan sjálf stóðst 2.120 leiðapróf með `npm run test:routes`. Prófaðar voru 256 leiðir og níu beygjur í fjórum samsetningum á hraða og tíðni fyrir hvora persónu.
 - Forgangur tilkynninga, hljóð í símtölum, hljóðmerki í hléi og vistun stillinga stóðust próf á hermdum síma.
-- Langtímaprófanir í Chromium nota eðlilega klukku og lyklaborðsatburði. Prófað er á hermdum síma- og tölvuskjám. Staðfest í rauntíma að Raven kemst fram hjá horninu á hreindýragerðinu. Eftir er að spila á raunverulegum símum.
+- Langtímaprófanir í Chromium nota eðlilega klukku og lyklaborðsatburði. Prófað er á hermdum síma- og tölvuskjám. Raven náði fram hjá horninu á hreindýragerðinu og lauk öllum níu verkefnunum á 554,19 sekúndum við 390×844. Eftir er að spila á raunverulegum símum.
+
+### Endurtaka prófanir
+
+Sjá [þróunarleiðbeiningar](../CONTRIBUTING.md) um uppsetningu og skipanir. Gátsumma sjálfstæðu útgáfunnar er SHA-256 `803f2db9d60250f4b34280e54279810199e327426d5d0dc820e2f5abcca59bc0`.
+
+Langtímaprófið notar stýringu með örvum eða WASD og velur aðgerðir á sama hátt og leikmaður. Prófið les hnit og stöðu verkefna til að ákveða næstu skref. Tímarnir sýna að hægt er að ljúka vakt. Eftir er að prófa með nýjum leikmönnum sem þekkja ekki garðinn.
 
 ## Einkageymsla
 
