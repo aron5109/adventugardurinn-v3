@@ -53,6 +53,22 @@ The reference build is aron5109/adventugardurinn-gemini-fixes at 027166e32b54490
 
 **Sound.** The park track belongs under the action. A soft, rising two-note phrase confirms a job. A lighter note rewards exploration. Keep them short and respect the effect switch. Opening a menu or hiding the tab must quiet positional loops. No music before interaction. Visual feedback carries the same information in silence.
 
+## Direction for the next scene
+
+**Frame the boots first.** The actor's ground point rests at 55% of the canvas height. At most five map units of movement fit inside the inner camera band. A tap under 75 ms should give a step without starting a look ahead. After that, build anticipation over 125 ms using actual travel. Limit the lead to 26 map units and shorten it further in a small viewport. A change of room can cut the view. A change of direction cannot.
+
+**Allow for a thumb.** A clear line between two places can still send a player into the corner of a fence. Check a full 18-unit stride in the closest of the eight available directions. If it clips the fence, show the turn out, leave the gate solid and let the player steer. Try the walk from Hreindýrin to the snowball leader as Raven. Repeat with slow taps and a held diagonal.
+
+**Make the choice obvious.** Use midnight blue `#11274A` for panels and the darker `#08142C` for their edge. Place gold `#FFDA85` on the first available action, mint `#89EFBF` on success and coral `#FF9986` on a warning. Set short headings and numerals in Ljós. Use sentence case and the regular interface face for dialogue, instructions and choices. A new verb goes on the button. A reason to act belongs in the journal.
+
+| When two things happen together | What the player sees |
+| --- | --- |
+| A call comes in while a message is visible | Give the call the whole slot and lower the music. Check the interrupted message again before restoring it. |
+| A star is collected during a fire alert | Keep the urgent instruction. Play the chime, update the star counter and show the burst. |
+| A critical need competes with a routine job | Give the warning four seconds. Keep the assignment in the journal and resume its introduction if still current. |
+| A job is finished while an introduction waits | Remove the obsolete introduction. Show one short result, update stress once and play the two-note cue. |
+| The map opens while the player walks | Release held directions, pause active time and quiet the soundtrack. Keep the map orientation. Return focus to the park on dismissal. |
+
 ## Release checks
 
 - Compare an actual walk at 30, 60 and 120 display updates per second. Check displacement, idle drift, obstacle clearance and tracking after a reversal.

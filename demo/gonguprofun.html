@@ -5979,11 +5979,11 @@ const drawVisitorArt=(()=>{
 function createGuideRoute(walk,localRoute) {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const nodes=[
-    [1327,1256],[1498,1174],[1640,1440],[1460,1532],[1413,1468],[1300,1420],
+    [1327,1256],[1498,1174],[1640,1440],[1460,1532],[1413,1468],[1450,1172],[1509,1073],[1300,1420],
     [1036,854],[1228,854],[1228,1016],[1036,1016],[1214,938],
     [864,416],[995,363],[1120,470],[1027,601],[890,562],
-    [735,244],[810,291],[899,296],[936,230],[788,458],[625,465],[718,624],
-    [595,566],[705,540],[758,555],[688,485],[855,584],[740,478]
+    [735,244],[780,233],[828,229],[810,291],[899,296],[936,230],[788,458],[625,465],[718,624],
+    [595,566],[705,540],[758,555],[688,485],[673,521],[672,530],[700,522],[855,584],[839,537],[740,478]
   ].map(([x,y])=>({x,y})).filter(p=>walk(p.x,p.y));
   const edges=new Map();
   let cache=null;
@@ -6039,6 +6039,36 @@ function createGuideRoute(walk,localRoute) {
     }
     return localRoute(start,goal);
   }
+  // A line skimming a fence may be clear in world coordinates but
+  // impossible to follow with the eight pad directions. Check the next
+  // stride and show the player a real turn before the corner. The player
+  // keeps full control. This never changes the actor or collision bounds.
+  const step=Math.PI/4;
+  const strides=Array.from({length:8},(_,i)=>({
+    x:Math.cos(i*step-rotationRadians),y:Math.sin(i*step-rotationRadians)
+  }));
+  function steering(start,points){
+    if(!points.length)return points;
+    const aim=points[0],dx=aim.x-start.x,dy=aim.y-start.y;
+    if(Math.hypot(dx,dy)<4)return points;
+    const dir=Math.round((Math.atan2(dy,dx)+rotationRadians)/step);
+    function stride(turn,length){
+      const v=strides[(dir+turn+16)%8];
+      return {x:start.x+v.x*length,y:start.y+v.y*length};
+    }
+    function open(p){return walk(p.x,p.y)&&clear(start,p);}
+    const direct=stride(0,Math.min(18,Math.hypot(dx,dy)));
+    if(open(direct)&&clear(direct,aim))return points;
+    for(const angle of [1,2]){
+      let best=null;
+      for(const sign of [-1,1]){
+        const via=stride(sign*angle,18);
+        if(open(via)&&clear(via,aim)&&(!best||dist(via,aim)<dist(best,aim)))best=via;
+      }
+      if(best)return [{...best,turn:true},...points];
+    }
+    return points;
+  }
   function path(start,goal,id,closed){
     if(cache&&cache.closed!==closed){edges.clear();cache=null;}
     // An eight-way turn can cut into the rounded corner of a hut even
@@ -6049,9 +6079,13 @@ function createGuideRoute(walk,localRoute) {
       cache={checked:{x:start.x,y:start.y},start:{x:start.x,y:start.y},goal:{x:goal.x,y:goal.y},id,closed,points:route(start,goal)};
     }
     if(dist(start,cache.checked)>1.5)cache.checked={x:start.x,y:start.y};
+    // A stationary player gets exactly the same guidance each frame.
+    if(cache.hintX===start.x&&cache.hintY===start.y)return cache.hint;
     const points=cache.points;
     while(points.length>1&&dist(start,points[0])<18&&clear(start,points[1]))points.shift();
-    return points;
+    cache.hintX=start.x;cache.hintY=start.y;
+    cache.hint=steering(start,points);
+    return cache.hint;
   }
   return {path,clear,reset(){cache=null;edges.clear();}};
 }
@@ -6183,7 +6217,12 @@ function createReports() {
     current=null;
     document.getElementById('status-feed').textContent='';
   }
+  function urgent(){
+    const item=items.get('night-alert');
+    return item?.kind==='urgent'&&item.duration>0&&clock<item.expires&&item.valid();
+  }
   function post(id,priority,duration,text,kind='',valid=()=>true){
+    if(id==='night-alert'&&kind!=='urgent'&&urgent())return;
     items.set(id,{priority,duration,text,kind,valid,expires:clock+duration+6});
     present(0);
   }
@@ -6208,7 +6247,7 @@ function createReports() {
       if(live.textContent!==item.text)live.textContent=item.text;
     }
   }
-  return {post,present,hide,reset,expires:id=>items.get(id)?.expires,get visible(){return !!current;}};
+  return {post,present,hide,reset,urgent,expires:id=>items.get(id)?.expires,get visible(){return !!current;}};
 }
 
 // Rasterise soft pools of lamplight only once. Subsequent frames only blit.
@@ -6578,9 +6617,51 @@ function inside(x,y,polygon) {
   return yes;
 }
 let winterDeer=null;
+// Index the static geometry once. Each cell lists only the shapes
+// that may touch it. The exact polygon, gate and ellipse tests still
+// decide every collision. A moving gate never requires a grid rebuild.
+function createWalkGrid(){
+  const size=32,cols=Math.ceil(WORLD.width/size),rows=Math.ceil(WORLD.height/size);
+  const cells=Array.from({length:rows*cols},()=>({border:false,park:false,pen:false,shop:false,
+    polygons:[],feet:[]}));
+  function mark(x0,y0,x1,y1,apply){
+    const right=Math.min(cols-1,Math.floor(x1/size)),bottom=Math.min(rows-1,Math.floor(y1/size));
+    for(let j=Math.max(0,Math.floor(y0/size));j<=bottom;j++)
+      for(let i=Math.max(0,Math.floor(x0/size));i<=right;i++)apply(cells[j*cols+i]);
+  }
+  for(let i=0;i<PARK_BOUNDARY.length;i++){
+    const [x,y]=PARK_BOUNDARY[i],[a,b]=PARK_BOUNDARY[(i+1)%PARK_BOUNDARY.length];
+    mark(Math.min(a,x),Math.min(b,y),Math.max(a,x),Math.max(b,y),cell=>cell.border=true);
+  }
+  cells.forEach((cell,index)=>{
+    if(!cell.border)cell.park=inside((index%cols+.5)*size,(Math.floor(index/cols)+.5)*size,PARK_BOUNDARY);
+  });
+  for(const poly of [RINK,...BUILDINGS]){
+    const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
+    mark(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cell=>cell.polygons.push(poly));
+  }
+  for(const p of blocked){
+    const w=p.foot[0]+1.4,h=p.foot[1]+1.4;
+    mark(p.x-w,p.y-1-h,p.x+w,p.y-1+h,cell=>cell.feet.push(p));
+  }
+  const pen=NIGHT_CHARACTERS.bounds,door=HOTDOG_SHOP.door;
+  mark(pen.minX-3,pen.minY-3,pen.maxX+3,pen.maxY+3,cell=>cell.pen=true);
+  // Cover the full shop footprint (72 by 25 from its door) at any rotation.
+  mark(door.x-80,door.y-80,door.x+80,door.y+80,cell=>cell.shop=true);
+  return function walkable(x,y,closed){
+    if(!(x>=0&&x<WORLD.width&&y>=0&&y<WORLD.height))return false;
+    const cell=cells[Math.floor(y/size)*cols+Math.floor(x/size)];
+    if(cell.border?!inside(x,y,PARK_BOUNDARY):!cell.park)return false;
+    if(cell.pen&&NIGHT_CHARACTERS.blocksPen(x,y,closed))return false;
+    if(cell.shop&&hotdogBlocksWorld(x,y,rotationRadians))return false;
+    for(const poly of cell.polygons)if(inside(x,y,poly))return false;
+    for(const p of cell.feet)if(((x-p.x)/(p.foot[0]+1.4))**2+((y-p.y+1)/(p.foot[1]+1.4))**2<1)return false;
+    return true;
+  };
+}
+const walkGrid=createWalkGrid();
 function canWalk(x,y) {
-  if(!inside(x,y,PARK_BOUNDARY)||inside(x,y,RINK)||BUILDINGS.some(poly=>inside(x,y,poly))||hotdogBlocksWorld(x,y,rotationRadians)||NIGHT_CHARACTERS.blocksPen(x,y,winterDeer?.gateClosed)) return false;
-  return !blocked.some(p=>((x-p.x)/(p.foot[0]+1.4))**2+((y-p.y+1)/(p.foot[1]+1.4))**2<1);
+  return walkGrid(x,y,winterDeer?.gateClosed);
 }
 const kamar = createNightKamar({canWalk});
 const hotdogShop = createHotdogShop({canWalk, rotation:rotationRadians});
@@ -6648,7 +6729,7 @@ function updateTreeSpray(dt){
     }
   }else if(nightEvents.fixTree()==='fire'){
     extinguisherReturn='tree';
-    reports.hide('task-intro');announceNight('Eldurinn er slökktur. Skilaðu slökkvitækinu við Baksturskofann.','urgent');
+    reports.hide('task-intro');announceNight('Eldurinn er slökktur. Skilaðu slökkvitækinu við Baksturskofann.','urgent',()=>extinguisherReturn==='tree');
   }
 }
 // A quest can become eligible before it starts. Spacing uses active game time.
@@ -6989,7 +7070,7 @@ function renderTasks(){
     if(added.includes('toilet'))renderIncidentUI();
     msg('#task-intro-title',added.length===1?'Nýtt verkefni: '+taskNames[added[0]]:'Ný verkefni');
     msg('#task-intro-copy',added.length===1?(added[0]==='toilet'&&manualJob()?'Sæktu kerruna sunnan við svellið og tæmdu kamarinn.':taskCopy[added[0]]):added.map(id=>taskNames[id]).join(' · '));
-    reports.hide('night-alert');
+    if(!reports.urgent())reports.hide('night-alert');
     reports.post('task-intro',4,5,$('#task-intro-title').textContent+'. '+$('#task-intro-copy').textContent,'',
       ()=>added.some(id=>activeTasks.has(id)));
   }
@@ -7413,9 +7494,9 @@ function renderNightActions(){
     if(btn.dataset.action!==o.id)btn.dataset.action=o.id;
   });
 }
-function announceNight(message,kind='general'){
+function announceNight(message,kind='general',valid){
   const priority={hint:1,general:2,weather:3,success:4,urgent:6}[kind]||2;
-  reports.post('night-alert',priority,kind==='success'?2.8:4.6,message,kind);
+  reports.post('night-alert',priority,kind==='success'?2.8:4.6,message,kind,valid);
 }
 function canStartMayorCall(){
   return !kamar.inside&&!hotdogShop.inside&&toiletIncident.phase!=='calling'&&
@@ -7431,7 +7512,11 @@ function updateNightEvents(dt,paced=false){
   }:null;
   for(const event of nightEvents.tick(dt,request)){
     if(event==='tree-fault')announceNight('Neistar í jólatrénu! Farðu að stað 1.');
-    if(event==='tree-fire')announceNight(hasExtinguisher?'Eldur í jólatrénu! Farðu að stað 1.':'Eldur í jólatrénu! Sæktu slökkvitækið við Baksturskofann (2).');
+    if(event==='tree-fire'){
+      const carrying=hasExtinguisher;
+      const text=carrying?'Eldur í jólatrénu! Farðu að stað 1.':'Eldur í jólatrénu! Sæktu slökkvitækið við Baksturskofann (2).';
+      announceNight(text,'urgent',()=>nightEvents.tree==='fire'&&carrying===hasExtinguisher);
+    }
     if(event==='flag-raised')announceNight('Fáninn er kominn upp aftur.');
   }
   if(mayorCalling()){
@@ -8576,6 +8661,16 @@ function taskGuide(){
     const [tx,ty]=edge?[x,y]:[x,y-Math.min(8*scale,height/2)];
     return {x:px,y:py,angle:Math.atan2(ty-py,tx-px),id:guideId,edge};
   };
+  if(point.turn){
+    // A short corner hint points OUT along the next stride. An arrow
+    // aimed back at a nearby point would tell the player to reverse.
+    const angle=Math.atan2(y-actorY,x-actorX);
+    const radius=Math.max(40,(y<actorY?33:18)*scale+18);
+    for(const r of [radius,radius+14,radius+28,36]){
+      const px=Math.round(actorX+r*Math.cos(angle)),py=Math.round(actorY+r*Math.sin(angle));
+      if(fits(px,py))return {x:px,y:py,angle,id:guideId,edge:false};
+    }
+  }
   if(point!==goal&&!edge&&fits(x,y)&&Math.hypot(x-scene.width/2,y-scene.height*.55)>46){
     const [nx,ny]=project(route[1].x,route[1].y);
     return {x,y,angle:Math.atan2(ny-y,nx-x),id:guideId,edge:false};
@@ -8732,7 +8827,7 @@ incidentAction.addEventListener('click',()=>{
 });
 $('#call-raven').addEventListener('click',()=>{
   if(!active||!$('#phone-dialog').open||!toiletIncident.beginCall(player))return;
-  $('#phone-dialog').close();clearMovement();speech='';speechUntil=clock;reports.hide('night-alert');
+  $('#phone-dialog').close();clearMovement();speech='';speechUntil=clock;if(!reports.urgent())reports.hide('night-alert');
   renderIncidentUI();renderCallOverlay();scene.focus();
 });
 shopAction.addEventListener('click',interactShop);

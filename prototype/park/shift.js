@@ -58,7 +58,12 @@ function createReports() {
     current=null;
     document.getElementById('status-feed').textContent='';
   }
+  function urgent(){
+    const item=items.get('night-alert');
+    return item?.kind==='urgent'&&item.duration>0&&clock<item.expires&&item.valid();
+  }
   function post(id,priority,duration,text,kind='',valid=()=>true){
+    if(id==='night-alert'&&kind!=='urgent'&&urgent())return;
     items.set(id,{priority,duration,text,kind,valid,expires:clock+duration+6});
     present(0);
   }
@@ -83,7 +88,7 @@ function createReports() {
       if(live.textContent!==item.text)live.textContent=item.text;
     }
   }
-  return {post,present,hide,reset,expires:id=>items.get(id)?.expires,get visible(){return !!current;}};
+  return {post,present,hide,reset,urgent,expires:id=>items.get(id)?.expires,get visible(){return !!current;}};
 }
 
 // Rasterise soft pools of lamplight only once. Subsequent frames only blit.

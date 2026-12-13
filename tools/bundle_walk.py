@@ -2,6 +2,7 @@
 """Build demo/gonguprofun.html from the park prototype for offline play."""
 
 import argparse
+import tempfile
 import base64
 import re
 from pathlib import Path
@@ -47,7 +48,15 @@ def main():
         print("demo/gonguprofun.html matches the source.")
         return
     output.parent.mkdir(exist_ok=True)
-    output.write_bytes(html.encode("utf-8"))
+    # A reader opening a build during a rebuild sees one complete version.
+    with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as tmp:
+        pending = Path(tmp.name)
+        tmp.write(html.encode("utf-8"))
+    try:
+        pending.chmod(0o644)
+        pending.replace(output)
+    finally:
+        pending.unlink(missing_ok=True)
     print("Built demo/gonguprofun.html")
 
 

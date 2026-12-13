@@ -15,7 +15,10 @@ const input=process.argv[2]||'demo/gonguprofun.html';
     await p.locator('#tasks-toggle').tap();
     await p.locator('[data-task="'+id+'"] [data-task-map]').tap();
     await p.locator('#map-dialog .close').tap();
-    await p.waitForFunction(()=>!document.querySelector('#map-dialog').open);
+    // The browser queues a dialog close event. Wait for the game to take
+    // focus back and paint the new guide before checking actual pixels.
+    await p.waitForFunction(()=>!document.querySelector('#map-dialog').open&&document.activeElement===scene);
+    await p.evaluate(()=>new Promise(requestAnimationFrame));
     return p.evaluate(()=>taskGuide());
    };
    const tree=await track('tree'), flag=await track('flag');

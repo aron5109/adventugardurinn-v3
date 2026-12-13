@@ -165,9 +165,51 @@ function inside(x,y,polygon) {
   return yes;
 }
 let winterDeer=null;
+// Index the static geometry once. Each cell lists only the shapes
+// that may touch it. The exact polygon, gate and ellipse tests still
+// decide every collision. A moving gate never requires a grid rebuild.
+function createWalkGrid(){
+  const size=32,cols=Math.ceil(WORLD.width/size),rows=Math.ceil(WORLD.height/size);
+  const cells=Array.from({length:rows*cols},()=>({border:false,park:false,pen:false,shop:false,
+    polygons:[],feet:[]}));
+  function mark(x0,y0,x1,y1,apply){
+    const right=Math.min(cols-1,Math.floor(x1/size)),bottom=Math.min(rows-1,Math.floor(y1/size));
+    for(let j=Math.max(0,Math.floor(y0/size));j<=bottom;j++)
+      for(let i=Math.max(0,Math.floor(x0/size));i<=right;i++)apply(cells[j*cols+i]);
+  }
+  for(let i=0;i<PARK_BOUNDARY.length;i++){
+    const [x,y]=PARK_BOUNDARY[i],[a,b]=PARK_BOUNDARY[(i+1)%PARK_BOUNDARY.length];
+    mark(Math.min(a,x),Math.min(b,y),Math.max(a,x),Math.max(b,y),cell=>cell.border=true);
+  }
+  cells.forEach((cell,index)=>{
+    if(!cell.border)cell.park=inside((index%cols+.5)*size,(Math.floor(index/cols)+.5)*size,PARK_BOUNDARY);
+  });
+  for(const poly of [RINK,...BUILDINGS]){
+    const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
+    mark(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cell=>cell.polygons.push(poly));
+  }
+  for(const p of blocked){
+    const w=p.foot[0]+1.4,h=p.foot[1]+1.4;
+    mark(p.x-w,p.y-1-h,p.x+w,p.y-1+h,cell=>cell.feet.push(p));
+  }
+  const pen=NIGHT_CHARACTERS.bounds,door=HOTDOG_SHOP.door;
+  mark(pen.minX-3,pen.minY-3,pen.maxX+3,pen.maxY+3,cell=>cell.pen=true);
+  // Cover the full shop footprint (72 by 25 from its door) at any rotation.
+  mark(door.x-80,door.y-80,door.x+80,door.y+80,cell=>cell.shop=true);
+  return function walkable(x,y,closed){
+    if(!(x>=0&&x<WORLD.width&&y>=0&&y<WORLD.height))return false;
+    const cell=cells[Math.floor(y/size)*cols+Math.floor(x/size)];
+    if(cell.border?!inside(x,y,PARK_BOUNDARY):!cell.park)return false;
+    if(cell.pen&&NIGHT_CHARACTERS.blocksPen(x,y,closed))return false;
+    if(cell.shop&&hotdogBlocksWorld(x,y,rotationRadians))return false;
+    for(const poly of cell.polygons)if(inside(x,y,poly))return false;
+    for(const p of cell.feet)if(((x-p.x)/(p.foot[0]+1.4))**2+((y-p.y+1)/(p.foot[1]+1.4))**2<1)return false;
+    return true;
+  };
+}
+const walkGrid=createWalkGrid();
 function canWalk(x,y) {
-  if(!inside(x,y,PARK_BOUNDARY)||inside(x,y,RINK)||BUILDINGS.some(poly=>inside(x,y,poly))||hotdogBlocksWorld(x,y,rotationRadians)||NIGHT_CHARACTERS.blocksPen(x,y,winterDeer?.gateClosed)) return false;
-  return !blocked.some(p=>((x-p.x)/(p.foot[0]+1.4))**2+((y-p.y+1)/(p.foot[1]+1.4))**2<1);
+  return walkGrid(x,y,winterDeer?.gateClosed);
 }
 const kamar = createNightKamar({canWalk});
 const hotdogShop = createHotdogShop({canWalk, rotation:rotationRadians});
@@ -235,7 +277,7 @@ function updateTreeSpray(dt){
     }
   }else if(nightEvents.fixTree()==='fire'){
     extinguisherReturn='tree';
-    reports.hide('task-intro');announceNight('Eldurinn er slökktur. Skilaðu slökkvitækinu við Baksturskofann.','urgent');
+    reports.hide('task-intro');announceNight('Eldurinn er slökktur. Skilaðu slökkvitækinu við Baksturskofann.','urgent',()=>extinguisherReturn==='tree');
   }
 }
 // A quest can become eligible before it starts. Spacing uses active game time.
@@ -576,7 +618,7 @@ function renderTasks(){
     if(added.includes('toilet'))renderIncidentUI();
     msg('#task-intro-title',added.length===1?'Nýtt verkefni: '+taskNames[added[0]]:'Ný verkefni');
     msg('#task-intro-copy',added.length===1?(added[0]==='toilet'&&manualJob()?'Sæktu kerruna sunnan við svellið og tæmdu kamarinn.':taskCopy[added[0]]):added.map(id=>taskNames[id]).join(' · '));
-    reports.hide('night-alert');
+    if(!reports.urgent())reports.hide('night-alert');
     reports.post('task-intro',4,5,$('#task-intro-title').textContent+'. '+$('#task-intro-copy').textContent,'',
       ()=>added.some(id=>activeTasks.has(id)));
   }
@@ -1000,9 +1042,9 @@ function renderNightActions(){
     if(btn.dataset.action!==o.id)btn.dataset.action=o.id;
   });
 }
-function announceNight(message,kind='general'){
+function announceNight(message,kind='general',valid){
   const priority={hint:1,general:2,weather:3,success:4,urgent:6}[kind]||2;
-  reports.post('night-alert',priority,kind==='success'?2.8:4.6,message,kind);
+  reports.post('night-alert',priority,kind==='success'?2.8:4.6,message,kind,valid);
 }
 function canStartMayorCall(){
   return !kamar.inside&&!hotdogShop.inside&&toiletIncident.phase!=='calling'&&
@@ -1018,7 +1060,11 @@ function updateNightEvents(dt,paced=false){
   }:null;
   for(const event of nightEvents.tick(dt,request)){
     if(event==='tree-fault')announceNight('Neistar í jólatrénu! Farðu að stað 1.');
-    if(event==='tree-fire')announceNight(hasExtinguisher?'Eldur í jólatrénu! Farðu að stað 1.':'Eldur í jólatrénu! Sæktu slökkvitækið við Baksturskofann (2).');
+    if(event==='tree-fire'){
+      const carrying=hasExtinguisher;
+      const text=carrying?'Eldur í jólatrénu! Farðu að stað 1.':'Eldur í jólatrénu! Sæktu slökkvitækið við Baksturskofann (2).';
+      announceNight(text,'urgent',()=>nightEvents.tree==='fire'&&carrying===hasExtinguisher);
+    }
     if(event==='flag-raised')announceNight('Fáninn er kominn upp aftur.');
   }
   if(mayorCalling()){
@@ -2163,6 +2209,16 @@ function taskGuide(){
     const [tx,ty]=edge?[x,y]:[x,y-Math.min(8*scale,height/2)];
     return {x:px,y:py,angle:Math.atan2(ty-py,tx-px),id:guideId,edge};
   };
+  if(point.turn){
+    // A short corner hint points OUT along the next stride. An arrow
+    // aimed back at a nearby point would tell the player to reverse.
+    const angle=Math.atan2(y-actorY,x-actorX);
+    const radius=Math.max(40,(y<actorY?33:18)*scale+18);
+    for(const r of [radius,radius+14,radius+28,36]){
+      const px=Math.round(actorX+r*Math.cos(angle)),py=Math.round(actorY+r*Math.sin(angle));
+      if(fits(px,py))return {x:px,y:py,angle,id:guideId,edge:false};
+    }
+  }
   if(point!==goal&&!edge&&fits(x,y)&&Math.hypot(x-scene.width/2,y-scene.height*.55)>46){
     const [nx,ny]=project(route[1].x,route[1].y);
     return {x,y,angle:Math.atan2(ny-y,nx-x),id:guideId,edge:false};
@@ -2319,7 +2375,7 @@ incidentAction.addEventListener('click',()=>{
 });
 $('#call-raven').addEventListener('click',()=>{
   if(!active||!$('#phone-dialog').open||!toiletIncident.beginCall(player))return;
-  $('#phone-dialog').close();clearMovement();speech='';speechUntil=clock;reports.hide('night-alert');
+  $('#phone-dialog').close();clearMovement();speech='';speechUntil=clock;if(!reports.urgent())reports.hide('night-alert');
   renderIncidentUI();renderCallOverlay();scene.focus();
 });
 shopAction.addEventListener('click',interactShop);

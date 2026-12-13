@@ -23,7 +23,7 @@ function extractFunction(name) {
   assert.fail(`Park function ${name} has no closing brace`);
 }
 // Extract only these pure functions; UI code may follow them in the main file.
-const collision = ['inside', 'canWalk'].map(extractFunction).join('\n');
+const collision = ['inside', 'createWalkGrid', 'canWalk'].map(extractFunction).join('\n')+'\nconst walkGrid=createWalkGrid();';
 // The deer incident is idle in these independent park route checks.
 const context = vm.createContext({ winterDeer: null });
 vm.runInContext(read('prototype/park/world.js') + '\n' + read('prototype/park/camera.js') + '\n'

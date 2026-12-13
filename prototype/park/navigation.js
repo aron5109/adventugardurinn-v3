@@ -7,11 +7,11 @@
 function createGuideRoute(walk,localRoute) {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const nodes=[
-    [1327,1256],[1498,1174],[1640,1440],[1460,1532],[1413,1468],[1300,1420],
+    [1327,1256],[1498,1174],[1640,1440],[1460,1532],[1413,1468],[1450,1172],[1509,1073],[1300,1420],
     [1036,854],[1228,854],[1228,1016],[1036,1016],[1214,938],
     [864,416],[995,363],[1120,470],[1027,601],[890,562],
-    [735,244],[810,291],[899,296],[936,230],[788,458],[625,465],[718,624],
-    [595,566],[705,540],[758,555],[688,485],[855,584],[740,478]
+    [735,244],[780,233],[828,229],[810,291],[899,296],[936,230],[788,458],[625,465],[718,624],
+    [595,566],[705,540],[758,555],[688,485],[673,521],[672,530],[700,522],[855,584],[839,537],[740,478]
   ].map(([x,y])=>({x,y})).filter(p=>walk(p.x,p.y));
   const edges=new Map();
   let cache=null;
@@ -67,6 +67,36 @@ function createGuideRoute(walk,localRoute) {
     }
     return localRoute(start,goal);
   }
+  // A line skimming a fence may be clear in world coordinates but
+  // impossible to follow with the eight pad directions. Check the next
+  // stride and show the player a real turn before the corner. The player
+  // keeps full control. This never changes the actor or collision bounds.
+  const step=Math.PI/4;
+  const strides=Array.from({length:8},(_,i)=>({
+    x:Math.cos(i*step-rotationRadians),y:Math.sin(i*step-rotationRadians)
+  }));
+  function steering(start,points){
+    if(!points.length)return points;
+    const aim=points[0],dx=aim.x-start.x,dy=aim.y-start.y;
+    if(Math.hypot(dx,dy)<4)return points;
+    const dir=Math.round((Math.atan2(dy,dx)+rotationRadians)/step);
+    function stride(turn,length){
+      const v=strides[(dir+turn+16)%8];
+      return {x:start.x+v.x*length,y:start.y+v.y*length};
+    }
+    function open(p){return walk(p.x,p.y)&&clear(start,p);}
+    const direct=stride(0,Math.min(18,Math.hypot(dx,dy)));
+    if(open(direct)&&clear(direct,aim))return points;
+    for(const angle of [1,2]){
+      let best=null;
+      for(const sign of [-1,1]){
+        const via=stride(sign*angle,18);
+        if(open(via)&&clear(via,aim)&&(!best||dist(via,aim)<dist(best,aim)))best=via;
+      }
+      if(best)return [{...best,turn:true},...points];
+    }
+    return points;
+  }
   function path(start,goal,id,closed){
     if(cache&&cache.closed!==closed){edges.clear();cache=null;}
     // An eight-way turn can cut into the rounded corner of a hut even
@@ -77,9 +107,13 @@ function createGuideRoute(walk,localRoute) {
       cache={checked:{x:start.x,y:start.y},start:{x:start.x,y:start.y},goal:{x:goal.x,y:goal.y},id,closed,points:route(start,goal)};
     }
     if(dist(start,cache.checked)>1.5)cache.checked={x:start.x,y:start.y};
+    // A stationary player gets exactly the same guidance each frame.
+    if(cache.hintX===start.x&&cache.hintY===start.y)return cache.hint;
     const points=cache.points;
     while(points.length>1&&dist(start,points[0])<18&&clear(start,points[1]))points.shift();
-    return points;
+    cache.hintX=start.x;cache.hintY=start.y;
+    cache.hint=steering(start,points);
+    return cache.hint;
   }
   return {path,clear,reset(){cache=null;edges.clear();}};
 }
