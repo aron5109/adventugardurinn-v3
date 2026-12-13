@@ -1,0 +1,19 @@
+{
+  "name": "adventugardurinn-v3",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Aðventugarðurinn í háska — 16-bit Icelandic winter park management game.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "python3 tools/bundle_walk.py",
+    "lint": "node --check server.js && node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');for(const f of fs.readdirSync('prototype/park').filter(x=>x.endsWith('.js'))){cp.execFileSync(process.execPath,['--check',path.join('prototype/park',f)],{stdio:'inherit'});}\"",
+    "test": "node tools/test.cjs"
+  },
+  "license": "UNLICENSED",
+  "author": "Aron Þór Guðmundsson",
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

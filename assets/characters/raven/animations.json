@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "character": "raven",
+  "sheet": "sheet.png",
+  "frameSize": {
+    "width": 256,
+    "height": 384
+  },
+  "pivot": {
+    "x": 128,
+    "y": 352,
+    "origin": "top-left"
+  },
+  "columns": 4,
+  "animations": [
+    {
+      "id": "walk_down",
+      "row": 0,
+      "title": "Gengur niður skjáinn",
+      "use": "Á leið að neðri brún garðsins. Andlitið snýr að spilaranum.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/walk_down/raven_walk_down_01.png",
+          "description": "Skórinn hægra megin stígur fram. Höndin hinum megin sveiflast út frá bolnum."
+        },
+        {
+          "file": "frames/walk_down/raven_walk_down_02.png",
+          "description": "Fæturnir mætast undir stuttbuxunum og hendurnar síga."
+        },
+        {
+          "file": "frames/walk_down/raven_walk_down_03.png",
+          "description": "Skórinn vinstra megin stígur fram. Fremri sólinn sést vel."
+        },
+        {
+          "file": "frames/walk_down/raven_walk_down_04.png",
+          "description": "Fæturnir færast saman á ný og Raven réttir úr sér fyrir næsta skref."
+        }
+      ]
+    },
+    {
+      "id": "walk_left",
+      "row": 1,
+      "title": "Gengur til vinstri",
+      "use": "Hliðarsýn þegar Raven gengur til vinstri.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/walk_left/raven_walk_left_01.png",
+          "description": "Teygir fremri skóinn til vinstri. Aftari hællinn lyftist og olnbogarnir bogna."
+        },
+        {
+          "file": "frames/walk_left/raven_walk_left_02.png",
+          "description": "Fæturnir fara hvor fram hjá öðrum beint undir búknum."
+        },
+        {
+          "file": "frames/walk_left/raven_walk_left_03.png",
+          "description": "Tekur aftur langt skref til vinstri og sveiflar krepptum hnefa fram."
+        },
+        {
+          "file": "frames/walk_left/raven_walk_left_04.png",
+          "description": "Aftari fóturinn kemur undir stuttbuxurnar. Skórnir skarast í hliðarsýn."
+        }
+      ]
+    },
+    {
+      "id": "walk_right",
+      "row": 2,
+      "title": "Gengur til hægri",
+      "use": "Hliðarsýn þegar Raven gengur til hægri.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/walk_right/raven_walk_right_01.png",
+          "description": "Stígur langt til hægri. Fremri skórinn er á lofti og aftari hællinn lyftur."
+        },
+        {
+          "file": "frames/walk_right/raven_walk_right_02.png",
+          "description": "Fæturnir mætast undir Raven og handleggirnir liggja nær bolnum."
+        },
+        {
+          "file": "frames/walk_right/raven_walk_right_03.png",
+          "description": "Skrefið opnast aftur. Fremri hnefinn og skórinn vísa til hægri."
+        },
+        {
+          "file": "frames/walk_right/raven_walk_right_04.png",
+          "description": "Skórnir eru hlið við hlið þegar þyngdin færist yfir á fremri fótinn."
+        }
+      ]
+    },
+    {
+      "id": "walk_up",
+      "row": 3,
+      "title": "Gengur upp skjáinn",
+      "use": "Bakið snýr að spilaranum þegar Raven gengur frá honum.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/walk_up/raven_walk_up_01.png",
+          "description": "Annar sólinn lyftist hægra megin á myndinni. Gagnstæð hönd sveiflast aftur."
+        },
+        {
+          "file": "frames/walk_up/raven_walk_up_02.png",
+          "description": "Skórnir koma saman og báðir armar síga niður með bolnum."
+        },
+        {
+          "file": "frames/walk_up/raven_walk_up_03.png",
+          "description": "Sólinn vinstra megin snýr að spilaranum þegar hinn fóturinn tekur við."
+        },
+        {
+          "file": "frames/walk_up/raven_walk_up_04.png",
+          "description": "Báðar rendurnar á sokkunum sjást þegar fæturnir koma aftur saman."
+        }
+      ]
+    },
+    {
+      "id": "cart_pull",
+      "row": 4,
+      "title": "Dregur kerruna",
+      "use": "Raven heldur í handfangið og dregur tóma kerru að útikamrinum.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/cart_pull/raven_cart_pull_01.png",
+          "description": "Raven heldur um handfangið. Kerran fylgir vinstra megin á myndinni."
+        },
+        {
+          "file": "frames/cart_pull/raven_cart_pull_02.png",
+          "description": "Fremri skórinn lyftist og sólinn sést. Handfangið helst skáhallt."
+        },
+        {
+          "file": "frames/cart_pull/raven_cart_pull_03.png",
+          "description": "Hann stígur niður og færir fæturna nær saman. Lausa höndin hangir við hliðina."
+        },
+        {
+          "file": "frames/cart_pull/raven_cart_pull_04.png",
+          "description": "Næsta skref opnast. Lausi handleggurinn sveiflast fram meðan Raven heldur í kerruna."
+        }
+      ]
+    },
+    {
+      "id": "bucket_lift",
+      "row": 5,
+      "title": "Tekur fötuna upp",
+      "use": "Frá því að Raven kemur að fötunni þar til hann stendur með hana í hendi.",
+      "suggestedPlayback": "once",
+      "frames": [
+        {
+          "file": "frames/bucket_lift/raven_bucket_lift_01.png",
+          "description": "Fatan stendur á jörðinni hægra megin við skóna. Raven stendur uppréttur."
+        },
+        {
+          "file": "frames/bucket_lift/raven_bucket_lift_02.png",
+          "description": "Beygir hnén og teygir höndina niður að höldunni."
+        },
+        {
+          "file": "frames/bucket_lift/raven_bucket_lift_03.png",
+          "description": "Grípur um hölduna og lyftir botninum frá jörðu. Hnén eru enn bogin."
+        },
+        {
+          "file": "frames/bucket_lift/raven_bucket_lift_04.png",
+          "description": "Réttir úr sér. Fatan hangir laus við hlið hans."
+        }
+      ]
+    },
+    {
+      "id": "bucket_carry",
+      "row": 6,
+      "title": "Gengur með fötuna",
+      "use": "Fer á milli kerrunnar og kamarsins með fötuna í annarri hendi.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/bucket_carry/raven_bucket_carry_01.png",
+          "description": "Gengur fram með fötuna vinstra megin á myndinni. Lausi handleggurinn sveiflast fram."
+        },
+        {
+          "file": "frames/bucket_carry/raven_bucket_carry_02.png",
+          "description": "Skórinn hægra megin lyftist og sólinn birtist. Fatan hangir við hnéð."
+        },
+        {
+          "file": "frames/bucket_carry/raven_bucket_carry_03.png",
+          "description": "Setur fótinn niður og stígur fram á hinn. Fatan helst upprétt."
+        },
+        {
+          "file": "frames/bucket_carry/raven_bucket_carry_04.png",
+          "description": "Teygir aftur fram fótinn. Olnboginn á lausa handleggnum liggur nær síðunni."
+        }
+      ]
+    },
+    {
+      "id": "bucket_pour",
+      "row": 7,
+      "title": "Hellir úr fötunni",
+      "use": "Raven tæmir fötuna og heldur henni svo uppréttri fyrir næstu ferð.",
+      "suggestedPlayback": "once",
+      "frames": [
+        {
+          "file": "frames/bucket_pour/raven_bucket_pour_01.png",
+          "description": "Tekur um hölduna og styður við fötuna með hinni hendinni."
+        },
+        {
+          "file": "frames/bucket_pour/raven_bucket_pour_02.png",
+          "description": "Lyftir fötunni upp að mitti og færir aðra höndina undir hana."
+        },
+        {
+          "file": "frames/bucket_pour/raven_bucket_pour_03.png",
+          "description": "Hallar fötunni fram. Bunan og droparnir falla til hægri."
+        },
+        {
+          "file": "frames/bucket_pour/raven_bucket_pour_04.png",
+          "description": "Réttir fötuna við og heldur henni með báðum höndum fyrir framan sig."
+        }
+      ]
+    },
+    {
+      "id": "idle",
+      "row": 8,
+      "title": "Stendur kyrr",
+      "use": "Stuttar tilfærslur á höfði og öxlum meðan Raven bíður.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/idle/raven_idle_01.png",
+          "description": "Stendur með fætur í sundur og hendur við buxnavasana."
+        },
+        {
+          "file": "frames/idle/raven_idle_02.png",
+          "description": "Færir báðar hendur nær mittinu. Olnbogarnir standa lengra út frá bolnum."
+        },
+        {
+          "file": "frames/idle/raven_idle_03.png",
+          "description": "Snýr höfðinu til hægri og lítur yfir garðinn."
+        },
+        {
+          "file": "frames/idle/raven_idle_04.png",
+          "description": "Lætur axlirnar síga og lítur aftur fram undan sér."
+        }
+      ]
+    },
+    {
+      "id": "worried",
+      "row": 9,
+      "title": "Hefur áhyggjur",
+      "use": "Viðbragð þegar Raven sér að eitthvað hefur farið úrskeiðis.",
+      "suggestedPlayback": "hold",
+      "frames": [
+        {
+          "file": "frames/worried/raven_worried_01.png",
+          "description": "Sleppir höndunum niður með síðunum og opnar munninn."
+        },
+        {
+          "file": "frames/worried/raven_worried_02.png",
+          "description": "Breiðir úr höndunum með lófana upp."
+        },
+        {
+          "file": "frames/worried/raven_worried_03.png",
+          "description": "Lyftir annarri hendi að hnakkanum og hallar höfðinu."
+        },
+        {
+          "file": "frames/worried/raven_worried_04.png",
+          "description": "Heldur um hnakkann og lítur lengra til hliðar, enn ráðvilltur."
+        }
+      ]
+    },
+    {
+      "id": "think",
+      "row": 10,
+      "title": "Hugsar málið",
+      "use": "Raven staldrar við áður en hann velur lausn. Dvelja má á þriðja ramma meðan hann hugsar.",
+      "suggestedPlayback": "once",
+      "frames": [
+        {
+          "file": "frames/think/raven_think_01.png",
+          "description": "Horfir upp með annan olnbogann boginn."
+        },
+        {
+          "file": "frames/think/raven_think_02.png",
+          "description": "Lyftir hendinni undir hökuna og heldur augnaráðinu uppi."
+        },
+        {
+          "file": "frames/think/raven_think_03.png",
+          "description": "Nuddar skeggið og hallar höfðinu fram."
+        },
+        {
+          "file": "frames/think/raven_think_04.png",
+          "description": "Sleppir skegginu og færir hnefann niður að bolnum, tilbúinn að hefjast handa."
+        }
+      ]
+    },
+    {
+      "id": "happy",
+      "row": 11,
+      "title": "Fagnar",
+      "use": "Stutt fagn þegar Raven lýkur verki.",
+      "suggestedPlayback": "once",
+      "frames": [
+        {
+          "file": "frames/happy/raven_happy_01.png",
+          "description": "Brosir breitt og kreppir hnefana við mjaðmirnar."
+        },
+        {
+          "file": "frames/happy/raven_happy_02.png",
+          "description": "Lyftir hnefunum og dregur olnbogana inn að sér."
+        },
+        {
+          "file": "frames/happy/raven_happy_03.png",
+          "description": "Lyftir öðrum hnefanum hátt yfir höfuð og hlær."
+        },
+        {
+          "file": "frames/happy/raven_happy_04.png",
+          "description": "Færir hendurnar aftur nær öxl og mitti. Brosið situr eftir."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "character": "gully",
+  "sheet": "sheet.png",
+  "frameSize": {
+    "width": 256,
+    "height": 384
+  },
+  "pivot": {
+    "x": 128,
+    "y": 352,
+    "origin": "top-left"
+  },
+  "columns": 4,
+  "animations": [
+    {
+      "id": "walk_down",
+      "row": 0,
+      "title": "Gengur niður skjáinn",
+      "use": "Á leið að neðri brún svæðisins. Andlitið snýr að spilaranum.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/walk_down/gully_walk_down_01.png",
+          "description": "Stígur fram með stígvélinu hægra megin á myndinni. Gagnstæð hönd sveiflast fram."
+        },
+        {
+          "file": "frames/walk_down/gully_walk_down_02.png",
+          "description": "Þyngdin færist yfir á fremri fótinn. Hitt stígvélið dregst nær og armarnir síga."
+        },
+        {
+          "file": "frames/walk_down/gully_walk_down_03.png",
+          "description": "Stígur fram með stígvélinu vinstra megin á myndinni. Armarnir hafa skipt um stöðu."
+        },
+        {
+          "file": "frames/walk_down/gully_walk_down_04.png",
+          "description": "Fæturnir eru nær saman og báðar hendur neðar, rétt áður en næsta skref hefst."
+        }
+      ]
+    },
+    {
+      "id": "walk_left",
+      "row": 1,
+      "title": "Gengur til vinstri",
+      "use": "Hliðarsýn á leið til vinstri.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/walk_left/gully_walk_left_01.png",
+          "description": "Langt skref til vinstri. Fremra stígvélið teygist í göngustefnuna og hæll aftari fótar lyftist."
+        },
+        {
+          "file": "frames/walk_left/gully_walk_left_02.png",
+          "description": "Stendur yfir fremri fætinum. Aftara hnéð er bogið og fóturinn kemur undir úlpuna."
+        },
+        {
+          "file": "frames/walk_left/gully_walk_left_03.png",
+          "description": "Opnar skrefið aftur. Stígvélin eru sitt hvorum megin við búkinn og handleggirnir sveiflast."
+        },
+        {
+          "file": "frames/walk_left/gully_walk_left_04.png",
+          "description": "Fæturnir mætast undir búknum. Höndin er niðri við vasann á leið í næsta skref."
+        }
+      ]
+    },
+    {
+      "id": "walk_right",
+      "row": 2,
+      "title": "Gengur til hægri",
+      "use": "Hliðarsýn á leið til hægri.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/walk_right/gully_walk_right_01.png",
+          "description": "Teygir annað stígvélið fram til hægri og hitt aftur. Fremri höndin er lyft."
+        },
+        {
+          "file": "frames/walk_right/gully_walk_right_02.png",
+          "description": "Fæturnir dragast saman. Aftara stígvélið er að fara fram hjá því sem ber þungann."
+        },
+        {
+          "file": "frames/walk_right/gully_walk_right_03.png",
+          "description": "Tekur annað langt skref til hægri. Aftari fótur og handleggur teygjast aftur."
+        },
+        {
+          "file": "frames/walk_right/gully_walk_right_04.png",
+          "description": "Nær þéttari stöðu með stígvélin undir úlpunni áður en lykkjan byrjar aftur."
+        }
+      ]
+    },
+    {
+      "id": "walk_up",
+      "row": 3,
+      "title": "Gengur upp skjáinn",
+      "use": "Baksvipur á leið frá spilaranum.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/walk_up/gully_walk_up_01.png",
+          "description": "Loðkraginn sést aftan frá. Annar ilinn sést neðan við hinn þegar skrefið opnast."
+        },
+        {
+          "file": "frames/walk_up/gully_walk_up_02.png",
+          "description": "Stígvélin nálgast hvort annað. Önnur höndin sveiflast frá hliðinni."
+        },
+        {
+          "file": "frames/walk_up/gully_walk_up_03.png",
+          "description": "Skrefið opnast með hinum fætinum. Fóturinn sem er nær áhorfandanum hefur skipt um hlið."
+        },
+        {
+          "file": "frames/walk_up/gully_walk_up_04.png",
+          "description": "Fæturnir færast saman og hendurnar síga. Úlpa og hetta sjást áfram aftan frá."
+        }
+      ]
+    },
+    {
+      "id": "idle",
+      "row": 4,
+      "title": "Stendur kyrr",
+      "use": "Grunnstaða þegar engin aðgerð er í gangi.",
+      "suggestedPlayback": "idle",
+      "frames": [
+        {
+          "file": "frames/idle/gully_idle_01.png",
+          "description": "Stendur jafnfætis með augun opin og báðar hendur í vösunum."
+        },
+        {
+          "file": "frames/idle/gully_idle_02.png",
+          "description": "Heldur kyrrstöðunni. Lítil breyting við axlir og kraga gefur til kynna andardrátt."
+        },
+        {
+          "file": "frames/idle/gully_idle_03.png",
+          "description": "Blikkar á bak við gleraugun. Hendurnar eru áfram í vösunum."
+        },
+        {
+          "file": "frames/idle/gully_idle_04.png",
+          "description": "Opnar augun aftur og slakar á í upphafsstöðunni."
+        }
+      ]
+    },
+    {
+      "id": "phone_draw",
+      "row": 5,
+      "title": "Tekur upp símann",
+      "use": "Upphaf símtals þegar Gully velur að kalla í Raven.",
+      "suggestedPlayback": "once",
+      "frames": [
+        {
+          "file": "frames/phone_draw/gully_phone_draw_01.png",
+          "description": "Færir höndina að úlpuvasanum. Síminn er enn falinn."
+        },
+        {
+          "file": "frames/phone_draw/gully_phone_draw_02.png",
+          "description": "Dregur svarta símann upp úr vasanum og heldur honum fyrir framan sig."
+        },
+        {
+          "file": "frames/phone_draw/gully_phone_draw_03.png",
+          "description": "Lyftir símanum upp að brjósti og lítur niður á skjáinn."
+        },
+        {
+          "file": "frames/phone_draw/gully_phone_draw_04.png",
+          "description": "Ber símann að eyranu, tilbúin til að tala."
+        }
+      ]
+    },
+    {
+      "id": "phone_talk",
+      "row": 6,
+      "title": "Talar við Raven",
+      "use": "Miðhluti símtalsins. Síminn helst við eyrað meðan talað er og hlustað.",
+      "suggestedPlayback": "loop",
+      "frames": [
+        {
+          "file": "frames/phone_talk/gully_phone_talk_01.png",
+          "description": "Hlustar með símann við eyrað og hina höndina í vasanum."
+        },
+        {
+          "file": "frames/phone_talk/gully_phone_talk_02.png",
+          "description": "Opnar munninn til að tala. Síminn helst á sínum stað."
+        },
+        {
+          "file": "frames/phone_talk/gully_phone_talk_03.png",
+          "description": "Réttir lausu höndina út með lófann upp á meðan hún útskýrir málið."
+        },
+        {
+          "file": "frames/phone_talk/gully_phone_talk_04.png",
+          "description": "Dregur höndina aftur að sér og hlustar á svarið."
+        }
+      ]
+    },
+    {
+      "id": "phone_pocket",
+      "row": 7,
+      "title": "Stingur símanum í vasann",
+      "use": "Lok símtalsins. Að röðinni lokinni getur kyrrstaða eða ganga tekið við.",
+      "suggestedPlayback": "once",
+      "frames": [
+        {
+          "file": "frames/phone_pocket/gully_phone_pocket_01.png",
+          "description": "Heldur símanum enn við eyrað þegar samtalinu lýkur."
+        },
+        {
+          "file": "frames/phone_pocket/gully_phone_pocket_02.png",
+          "description": "Lækkar símann að brjóstinu og lítur á skjáinn."
+        },
+        {
+          "file": "frames/phone_pocket/gully_phone_pocket_03.png",
+          "description": "Færir höndina niður að vasanum. Síminn hverfur ofan í úlpuna."
+        },
+        {
+          "file": "frames/phone_pocket/gully_phone_pocket_04.png",
+          "description": "Stendur aftur með hendur í vösum og augun opin."
+        }
+      ]
+    },
+    {
+      "id": "worried",
+      "row": 8,
+      "title": "Verður áhyggjufull",
+      "use": "Viðbragð þegar Gully tekur eftir vandamáli.",
+      "suggestedPlayback": "hold",
+      "frames": [
+        {
+          "file": "frames/worried/gully_worried_01.png",
+          "description": "Svipurinn þyngist. Augabrúnirnar dragast saman og munnvikin síga."
+        },
+        {
+          "file": "frames/worried/gully_worried_02.png",
+          "description": "Tekur hendurnar úr vösunum og heldur þeim stífum við hliðarnar."
+        },
+        {
+          "file": "frames/worried/gully_worried_03.png",
+          "description": "Spennir greipar fyrir framan brjóstið og lítur áhyggjufull fram."
+        },
+        {
+          "file": "frames/worried/gully_worried_04.png",
+          "description": "Heldur höndunum saman og lítur til hliðar í átt að því sem veldur óróanum."
+        }
+      ]
+    },
+    {
+      "id": "think",
+      "row": 9,
+      "title": "Hugsar málið",
+      "use": "Stutt umhugsun áður en vísbending eða lausn birtist.",
+      "suggestedPlayback": "once",
+      "frames": [
+        {
+          "file": "frames/think/gully_think_01.png",
+          "description": "Lítur upp eins og hún sé að leita að lausn. Hendurnar eru í vösunum."
+        },
+        {
+          "file": "frames/think/gully_think_02.png",
+          "description": "Lyftir annarri hendinni upp að kraganum."
+        },
+        {
+          "file": "frames/think/gully_think_03.png",
+          "description": "Leggur höndina undir hökuna og staldrar við."
+        },
+        {
+          "file": "frames/think/gully_think_04.png",
+          "description": "Lækkar höndina aftur að brjóstinu og brosir lítillega."
+        }
+      ]
+    },
+    {
+      "id": "happy",
+      "row": 10,
+      "title": "Fagnar",
+      "use": "Viðbragð þegar verkefni tekst eða vaktinni lýkur vel.",
+      "suggestedPlayback": "once",
+      "frames": [
+        {
+          "file": "frames/happy/gully_happy_01.png",
+          "description": "Brosir lítillega með hendurnar í vösunum."
+        },
+        {
+          "file": "frames/happy/gully_happy_02.png",
+          "description": "Brosið breikkar og kreppt höndin kemur upp fyrir vasann."
+        },
+        {
+          "file": "frames/happy/gully_happy_03.png",
+          "description": "Lyftir hnefanum upp að höfðinu og fagnar með lokuð augu."
+        },
+        {
+          "file": "frames/happy/gully_happy_04.png",
+          "description": "Lækkar hnefann að öxlinni og heldur brosinu."
+        }
+      ]
+    },
+    {
+      "id": "wave",
+      "row": 11,
+      "title": "Veifar",
+      "use": "Kveðja til gests þegar á við.",
+      "suggestedPlayback": "once",
+      "frames": [
+        {
+          "file": "frames/wave/gully_wave_01.png",
+          "description": "Snýr að spilaranum, róleg í upphafsstöðu."
+        },
+        {
+          "file": "frames/wave/gully_wave_02.png",
+          "description": "Lyftir hendinni með opnum lófa til að heilsa."
+        },
+        {
+          "file": "frames/wave/gully_wave_03.png",
+          "description": "Veifar út til hliðar og brosir."
+        },
+        {
+          "file": "frames/wave/gully_wave_04.png",
+          "description": "Lætur handlegginn síga og lýkur kveðjunni."
+        }
+      ]
+    }
+  ]
+}
