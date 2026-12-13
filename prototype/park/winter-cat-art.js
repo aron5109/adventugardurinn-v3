@@ -6,8 +6,8 @@
 (function () {
   const P = {
     ink: '#101322', low: '#181d30', dark: '#21283c', fur: '#2c354d',
-    mid: '#39455d', rim: '#4e5d73', silk: '#69788a', eye: '#ffbd36',
-    eyeLight: '#fff1a3', eyeShade: '#a95e33', nose: '#946778', ear: '#865570',
+    mid: '#39455d', rim: '#4e5d73', silk: '#69788a', eye: '#efb645',
+    eyeLight: '#ffe18b', eyeShade: '#a95e33', nose: '#946778', ear: '#654c65',
     fang: '#e4cc9c'
   };
   const minX = -33, maxX = 30, minY = -41, maxY = 1;
@@ -118,13 +118,6 @@
     h('mid',[[19,-20],[22,-21],[26,-21],[26,-19],[24,-18],[22,-17],[19,-18],[17,-18]]);
     pixel(26,-20+headBob,'nose');
     line('ink',[[21,-17+headBob],[24,-17+headBob],[26,-18+headBob]]);
-    // A warm glint, whiskers and a little reflected snow on the jaw.
-    line('rim',[[23,-18+headBob],[28,-17+headBob],[29,-16+headBob]]);
-    line('mid',[[22,-16+headBob],[26,-14+headBob]]);
-    line('fur',[[16,-15+headBob],[19,-13+headBob],[22,-15+headBob]]);
-    line('eye',[[18,-23+headBob],[22,-23+headBob],[21,-21+headBob],[19,-21+headBob]]);
-    line('ink',[[21,-23+headBob],[21,-21+headBob]]);
-    pixel(20,-23+headBob,'eyeLight');
     pixel(24,-17+headBob,'fang');pixel(17,-19+headBob,'rim');pixel(18,-18+headBob,'silk');
     return art.seal();
   }
@@ -175,8 +168,6 @@
         q('mid',[[1,-20],[4,-21],[7,-19],[10,-20],[8,-18],[5,-17],[3,-17],[1,-16]]);
         pixel(8*sign,-19+bob,'rim');pixel(10*sign,-18+bob,'silk');
         line('ink',[[sign,-16+bob],[4*sign,-16+bob],[7*sign,-18+bob]]);
-        line('rim',[[6*sign,-18+bob],[12*sign,-17+bob],[15*sign,-16+bob]]);
-        line('mid',[[6*sign,-17+bob],[12*sign,-14+bob]]);
         pixel(4*sign,-16+bob,'fang');
       }
       p('nose',[[-2,-20],[2,-20],[2,-19],[0,-17],[-2,-19]]);

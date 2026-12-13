@@ -29,7 +29,7 @@ npm test
 Ef Chromium er þegar uppsett má skilgreina `CHROMIUM_PATH` með fullri slóð á keyrsluskrána. Á Windows má keyra Python-skipanirnar sérstaklega með `python`. Þú getur stillt `JOBS=1` á vél með lítið vinnsluminni.
 
 - `npm test -- v3_` keyrir nýju prófin á hreyfingu, leiðsögn, köstum og heilum vöktum. `npm test` staðfestir fyrst að HTML-skráin sé í samræmi við frumkóðann.
-- `npm test -- v3_art` athugar aðdrátt, vistun, lögreglubílinn, ólar hreindýranna og hvort rendur myndist í feldinum á Jólakettinum. Berðu einnig saman [persónurnar](docs/myndefni-v3.png) og [útlitið í garðinum](docs/gardurinn-v3.png).
+- `npm test -- v3_art cast_viewer` athugar uppruna teikninganna, stærð, vistun, lögreglubílinn og lögregluþjóninn, ramma hreindýranna og rendur í feldinum á Jólakettinum. Það prófar líka ellefu atriði á samanburðarsíðunni. [Myndprófið](docs/MYNDPROF.md) ber saman teikningar í leikjaskránum sjálfum.
 - `npm run test:routes` keyrir 2.120 göngupróf með báðum persónum.
 - `WALK_CHARACTER=Gully WALK_HZ=60 WALK_RATE=5 node tools/check_v3_corners.cjs` prófar göngu með fimm stefnubreytingum á sekúndu. Velja má Gully eða Raven, skjátíðni 30, 60 eða 120 og tíðni innsláttar 5, 10, 15 eða 30. Prófið endurtekur einnig beygjuna við hreindýragerðið níu sinnum.
 - `npm run test:soak -- 810` prófar samfellda keyrslu, hlé, tímamörk og endurræsingu í 810 sekúndur. Talan er í rauntíma.
@@ -47,11 +47,11 @@ Til að bera saman vinnslutíma í upphafi vaktar, á göngu og við eld má key
 Sæktu [adventugardurinn-v3](https://github.com/aron5109/adventugardurinn-v3) með Git.
 
 ```sh
-git clone https://github.com/aron5109/adventugardurinn-v3.git
+git clone --branch profun-snjovaktin https://github.com/aron5109/adventugardurinn-v3.git
 cd adventugardurinn-v3
 git status -sb
 ```
 
-Aðalgreinin heitir `main`. GitHub Pages birtir [leikinn](https://aron5109.github.io/adventugardurinn-v3/) úr rót `gh-pages`. Við útgáfu skal afrita prófaða skrá úr `demo/gonguprofun.html` í `index.html` á þeirri grein og bera saman gátsummur. Varðveittu `.nojekyll`, `404.html` og `LICENSE.txt`. Staðfestu að birtingin klárist í [GitHub Actions](https://github.com/aron5109/adventugardurinn-v3/actions) og prófaðu að hefja vakt á vefnum.
+Sérprufan er á `profun-snjovaktin`. Á `gh-pages` fer prófuð `demo/gonguprofun.html` í `snjovaktin/index.html` og `docs/samanburdur.html` í `samanburdur/index.html`. Berðu saman Git-auðkenni skráa eftir birtingu. Varðveittu allar skrár í rótinni, þar á meðal `index.html` sem tilheyrir aðalgreininni `main`. Staðfestu að birtingin klárist í [GitHub Actions](https://github.com/aron5109/adventugardurinn-v3/actions). Prófaðu [sérprufuna](https://aron5109.github.io/adventugardurinn-v3/snjovaktin/) og [samanburðinn](https://aron5109.github.io/adventugardurinn-v3/samanburdur/) á vefnum.
 
 © 2026 Aron Þór Guðmundsson. Allur réttur áskilinn. Sjá [LICENSE](LICENSE).

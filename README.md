@@ -4,7 +4,9 @@ Gully er undir ljósbogunum. Það er mínúta í fyrsta útkall, jólatréð lo
 
 ## Byrja að spila
 
-**[Spila Aðventugarðinn í háska](https://aron5109.github.io/adventugardurinn-v3/)**
+**[Spila v3 með útliti Snjóvaktarinnar](https://aron5109.github.io/adventugardurinn-v3/snjovaktin/)** · [Skoða hreyfingar í fjórum útgáfum](https://aron5109.github.io/adventugardurinn-v3/samanburdur/)
+
+Þessi grein geymir sérprufu. [Aðalútgáfan](https://aron5109.github.io/adventugardurinn-v3/) er óbreytt. Hvor útgáfa vistar eigin stillingar og met.
 
 Til að spila án nets skaltu sækja [demo/gonguprofun.html](demo/gonguprofun.html) og opna skrána í vafra. Öll grafík, letur og hljóð fylgja skránni.
 
@@ -12,9 +14,9 @@ Til að keyra úr frumkóða skaltu nota Node.js og skrifa `npm start` í rót v
 
 ## Úr garðinum
 
-![Hreindýrin þrjú í gerðinu, krakkarnir í snjónum, fólkið á skautasvellinu og Jólakötturinn á göngu.](docs/gardurinn-v3.png)
+![Hreindýrin þrjú í gerðinu, krakkarnir í snjónum, fólkið á skautasvellinu og Jólakötturinn á göngu.](docs/snjovaktin-gardur.png)
 
-[Skoða persónurnar í þremur útgáfum leiksins](docs/myndefni-v3.png). Sjálfgefinn aðdráttur er 150%. Ef þú hefur vistað aðra stillingu má breyta henni í hléi með **Esc → Aðdráttur**.
+[Sjá teikningarnar hlið við hlið](docs/snjovaktin-samanburdur.png) og [lesa um muninn á útgáfunum](docs/MYNDPROF.md). Sjálfgefinn aðdráttur er 150%. Ef þú hefur vistað aðra stillingu má breyta henni í hléi með **Esc → Aðdráttur**.
 
 ## Vaktin
 

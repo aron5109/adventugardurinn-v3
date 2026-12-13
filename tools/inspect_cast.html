@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Copyright © 2026 Aron Þór Guðmundsson. All rights reserved. See LICENSE. -->
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1729">
+<title>Myndsamanburður · Aðventugarðurinn í háska</title>
+<style>
+@font-face{font-family:Ljos;src:url(data:font/woff;base64,FONT_DATA) format('woff')}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffda88;--ice:#bed4ea;--rim:#435f80}
+body{margin:0;background:#0b1729;color:#f1f7ff;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1060px,94%);margin:0 auto;padding:22px 0}
+header,.controls,figcaption,footer,nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:normal clamp(22px,3.5vw,34px)/1.2 Ljos,monospace;margin:4px 0 0}
+.park{color:var(--gold);font-weight:650}
+a{color:#cee9ff;text-underline-offset:4px}
+nav a{padding:10px}nav a:last-child{color:var(--gold)}
+.controls{margin:20px 0 14px;background:#162a44;border:1px solid var(--rim);padding:12px;flex-wrap:wrap}
+select,button{background:#1e3a59;border:1px solid #6587a9;box-shadow:0 2px #040e1d;color:white;border-radius:3px;cursor:pointer;padding:8px 13px;font:inherit;font-weight:600;min-height:44px}
+select{min-width:245px;max-width:100%;background:#0c1a2e}
+button:hover,select:hover{background:#284c73}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffda88;outline-offset:4px}
+button:disabled{cursor:auto;opacity:.42}
+#toggle{min-width:102px;color:#122039;background:#ffda88;border-color:#fff1b7}
+.actions{gap:7px}
+meter,input{accent-color:#ffda88;cursor:pointer;min-width:65px;width:14vw;max-width:165px}
+#count{min-width:63px;font:15px ui-monospace,monospace;text-align:center}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;background:#19314e;border:1px solid var(--rim);min-width:0}
+figcaption{font-weight:650;padding:9px 13px}
+small{color:var(--ice);font:14px ui-monospace,monospace}
+figure:nth-child(even) figcaption{color:var(--gold)}
+.frame{width:100%;aspect-ratio:340/108;overflow:hidden;position:relative;background:#c4d7e7}
+.frame img{display:block;width:100%;height:auto;position:absolute;image-rendering:pixelated}
+p{margin:14px 0;color:#d8e8f7;max-width:90ch}
+#note{border-left:3px solid var(--gold);padding:1px 0 1px 14px}
+footer{border-top:1px solid var(--rim);margin-top:19px;padding-top:14px;color:var(--ice);font-size:14px}
+@media(max-width:830px){
+header,footer{align-items:flex-start;flex-direction:column}nav a:first-child{padding-left:0}
+.controls{margin:4px 0 12px}select{width:100%}.actions{width:100%}
+input{flex:1}small{font-size:12px}figcaption{font-size:14px;padding:7px 10px}
+}
+@media(max-width:620px){
+section{grid-template-columns:1fr;gap:9px}.controls{padding:8px}
+main{padding:14px 0}.actions{gap:4px}button{padding:6px 10px}
+#toggle{min-width:80px}#count{font-size:13px;min-width:51px}
+nav{gap:0;font-size:15px}nav a{padding:8px 6px}
+}
+@media(max-width:355px){input{display:none}body{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="park">Aðventugarðurinn í háska</div><h1>Myndsamanburður</h1></div>
+<nav aria-label="Spila leikinn"><a href="https://aron5109.github.io/adventugardurinn-v3/">Spila v3</a><a href="https://aron5109.github.io/adventugardurinn-v3/snjovaktin/">Spila sérprufuna</a></nav></header>
+<div class="controls">
+<select id="group" aria-label="Velja persónu eða atriði"></select>
+<div class="actions">
+<button id="prev" aria-label="Fyrri rammi"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path fill="currentColor" d="M13 0 1 7l12 7Z"/></svg></button><button id="toggle">Stöðva</button><button id="next" aria-label="Næsti rammi"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path fill="currentColor" d="M1 0l12 7L1 14Z"/></svg></button>
+<input type="range" min="1" value="1" aria-label="Rammi" id="frame">
+<span id="count"></span>
+</div></div>
+<section aria-label="Útgáfur í tímaröð">
+<figure><figcaption>Fyrri gerð í gemini-fixes <small>7e1bc5c</small></figcaption><div class="frame"><img alt=""></div></figure>
+<figure><figcaption>gemini-fixes <small>027166e</small></figcaption><div class="frame"><img alt=""></div></figure>
+<figure><figcaption>Aðalslóð v3 <small>fbe4371</small></figcaption><div class="frame"><img alt=""></div></figure>
+<figure><figcaption>Sérprufa v3 <small>Snjóvaktin</small></figcaption><div class="frame"><img alt=""></div></figure>
+</section>
+<p id="note" aria-live="polite"></p>
+<p>Myndirnar koma úr fjórum leikjaskrám. Við sýnum hvert atriði við sama aðdrátt í öllum fjórum reitum. Hér má bera saman teikningar og stellingar á jöfnum hraða. Í leiknum hreyfa persónurnar sig mishratt.</p>
+<footer><span>© 2026 Aron Þór Guðmundsson. Allur réttur áskilinn.</span><a href="https://github.com/aron5109/adventugardurinn-v3/blob/profun-snjovaktin/docs/MYNDPROF.md">Skoða niðurstöður prófana</a></footer>
+</main>
+<script>
+'use strict';
+const {sections,columns,images}=/*ART*/null;
+const get=id=>document.getElementById(id);
+const select=get('group'),range=get('frame'),button=get('toggle'),sprites=[...document.querySelectorAll('.frame img')];
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,group=0,frame=0,lengthOfStrip=1,timer;
+function show(n){
+  frame=(n+lengthOfStrip)%lengthOfStrip;
+  for(const img of sprites)img.style.transform='translateY('+(-100*frame/lengthOfStrip)+'%)';
+  range.value=frame+1;
+  get('count').textContent=(frame+1)+' / '+lengthOfStrip;
+}
+function play(on){
+  playing=on;clearInterval(timer);
+  button.textContent=lengthOfStrip===1?'Kyrrmynd':playing?'Stöðva':'Spila';
+  if(playing&&lengthOfStrip>1&&!document.hidden)timer=setInterval(()=>show(frame+1),170);
+}
+function choose(){
+  group=select.selectedIndex;
+  const [name,n,note]=sections[group];lengthOfStrip=n;
+  for(const [i,img] of sprites.entries()){
+    img.src=images[columns[i][group]];
+    img.alt=name+' · '+img.closest('figure').querySelector('figcaption').textContent;
+  }
+  range.max=n;
+  for(const el of [get('prev'),button,get('next'),range])el.disabled=n===1;
+  get('note').textContent=note;show(0);play(playing);
+}
+sections.forEach(([name],i)=>select.add(new Option(name,String(i))));
+select.onchange=choose;
+get('prev').onclick=()=>{play(false);show(frame-1);};
+get('next').onclick=()=>{play(false);show(frame+1);};
+range.oninput=()=>{play(false);show(range.valueAsNumber-1);};
+button.onclick=()=>play(!playing);
+document.addEventListener('visibilitychange',()=>play(playing));
+choose();
+</script>
+<!--LICENCE-->
+</body></html>

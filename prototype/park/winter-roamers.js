@@ -522,20 +522,9 @@ function createWinterRoamers({canWalk, project, drawPatrol}) {
       shape(s1,head-3,12+q,head+3,12+q,head+5,14+q,head+4,16+q,head+2,18+q,head-3,17+q,head-4,15+q);
       r(s2,head-2,13+q,side?5:4,1);
       r(s0,head+(side?3:-3),16+q,2,1);
-      for(const dx of side?[2]:[-3,2]){
-        r(guestInk,head+dx,13+q,2,3);
-        r('#fff4cf',head+dx,13+q);
-      }
-      r(s2,head+(side?4:0),15+q,side?2:1);
-      r(pal.hair,head+(side?2:-1),16+q,2);
-      if(side){r(pal.hair,head-4,12+q,3,5);r(s2,head-3,14+q,2,2);}
-      if(id===0){
-        r('#f7df9c',head-4,9+q,9);
-        r(t2,head-3,8+q,1,3);r(t2,head+2,8+q,1,3);
-      }else{
-        r('#fcaf8c',head-4,10+q,8);
-        r(t2,head-2,9+q,2,3);
-      }
+      r(guestInk,head+(side?3:-2),14+q);
+      if(!side)r(guestInk,head+2,14+q);
+      r(s0,head+(side?3:0),16+q);
     }else if(id===0){
       r(pal.hair,-4,12+q,8,4);r(s0,-2,16+q,4,2);
     }

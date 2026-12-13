@@ -1,22 +1,24 @@
 # Staða v3 · 13. desember 2026
 
-Leikurinn er í [opnu geymslunni adventugardurinn-v3](https://github.com/aron5109/adventugardurinn-v3) á greininni `main`. Upprunaverkefnið er óbreytt. Sæktu [HTML-skrána](../demo/gonguprofun.html) og opnaðu hana í vafra til að spila án nettengingar. Fyrir GitHub Pages er sjálfstæða útgáfan á [greininni gh-pages](https://github.com/aron5109/adventugardurinn-v3/tree/gh-pages).
+## Sérprufa á greininni `profun-snjovaktin`
+
+[Spila v3 með myndefni Snjóvaktarinnar](https://aron5109.github.io/adventugardurinn-v3/snjovaktin/) · [Skoða hreyfingar](https://aron5109.github.io/adventugardurinn-v3/samanburdur/) · [Sjá samanburð og forsendur](MYNDPROF.md)
+
+Sérprufan endurheimtir teikningar, innri upplausn leikflatar og upphaflegan kvarða úr `gemini-fixes` við `027166e`. Myndavél og leikreglur eru áfram úr v3. Aðalleikur og sérprufa halda hvor sínum stillingum og metum. Hægt er að sækja [sjálfstæðu sérprufuna](../demo/gonguprofun.html) til að spila án nets. SHA-256 hennar er `fa75650c26509946ef1534828ad06356fa0e9f3fbdfff35bf9543b7e0d045113`.
+
+Öll 1.138 myndsýnin pössuðu við viðmiðið. Aðdráttur og upplausn stóðust samanburð á fjórum skjástærðum. Öll 70 prófasöfnin stóðust í einni keyrslu, þar á meðal vaktir Gully og Raven og próf samanburðarsíðunnar á fimm skjábreiddum. Prófanir fóru fram í Chromium með hermdum skjástærðum. Langtímapróf og próf á raunverulegum símum voru ekki hluti af þessari umferð.
 
 ## GitHub Pages
 
-Í [stillingum GitHub Pages](https://github.com/aron5109/adventugardurinn-v3/settings/pages) er birtingin tengd við **Deploy from a branch**, greinina **gh-pages** og möppuna **/ (root)**. [Spila Aðventugarðinn í vafra](https://aron5109.github.io/adventugardurinn-v3/).
+[Birtingargreinin](https://github.com/aron5109/adventugardurinn-v3/tree/gh-pages) hefur tvær viðbótarslóðir. `snjovaktin/index.html` er leikjaskrá sérprufunnar og `samanburdur/index.html` er sjálfstæða samanburðarsíðan. Rótin geymir áfram [aðalleikinn](https://aron5109.github.io/adventugardurinn-v3/), villusíðuna og skilmálana. Vefurinn er öllum opinn og hægt að sækja birtar skrár. [Notkunarskilmálar](../LICENSE) fylgja útgáfunum.
 
-Birtingargreinin inniheldur aðeins `index.html`, `404.html`, `LICENSE.txt` og `.nojekyll`. Sjálfstæða leikjaskráin inniheldur keyrslukóða, myndir og hljóð. Allir sem opna síðuna geta sótt skrána. Frumkóði og þróunargögn á `main` eru líka sýnileg almenningi. [Notkunarskilmálar](../LICENSE) fylgja báðum útgáfum.
-
-Við næstu útgáfu þarf að uppfæra `index.html` á `gh-pages` með prófaðri útgáfu af `demo/gonguprofun.html` á `main`. Þetta gerist ekki sjálfkrafa.
-
-## Grafík í v3
+## Aðalgreinin við `fbe4371` til samanburðar
 
 [Samanburður á þremur útgáfum](myndefni-v3.png) sýnir sömu stellingar við sjálfgefinn aðdrátt. Vinstri dálkurinn er úr [gemini-fixes](https://github.com/aron5109/adventugardurinn-gemini-fixes/tree/027166e32b544907b757b3bc638bad9d0024d520), miðdálkurinn úr [fyrstu birtingu v3](https://github.com/aron5109/adventugardurinn-v3/tree/9504969cce108335452708496f3066a130512fa7) og sá hægri úr grafíkuppfærslunni. [Fjórar nærmyndir úr leiknum](gardurinn-v3.png) sýna sömu persónur í umhverfi sínu. Fyrir nærmyndirnar voru myndavél, tími og staðsetning Jólakattarins og Grýlu stillt í prófun.
 
-Teikniföll fyrir hreindýr, Jólaköttinn, snjóboltabörnin, skautafólkið og göngugesti í fyrstu v3 samsvöruðu frumskránum í `gemini-fixes`. Minni aðdráttur í v3 gerði persónurnar 20% minni á skjánum. Nú byrjar leikurinn aftur með 150% aðdrátt nema leikmaður hafi vistað aðra stillingu. Hreindýr og skautafólk hafa fengið nýja hreyfiramma. Á Jólakettinum helst feldurinn heill við stækkun. Andlit barnanna sjást betur undan húfunum. Í atriðinu við Pylsubarinn sést nú lögreglubíllinn úr `src/assets/images/` í upprunageymslunni.
+Teikniföll fyrir hreindýr, Jólaköttinn, snjóboltabörnin, skautafólkið og göngugesti í fyrstu v3 samsvöruðu frumskránum í `gemini-fixes`. Í fyrstu v3 fór sjálfgefinn aðdráttur úr 150% í 120%. Önnur innri upplausn breytti líka stærð persónanna á skjánum. Aðalútgáfan við `fbe4371` byrjar aftur með 150% aðdrátt nema leikmaður hafi vistað aðra stillingu. Hreindýr og skautafólk hafa fengið nýja hreyfiramma. Á Jólakettinum helst feldurinn heill við stækkun. Andlit barnanna sjást betur undan húfunum. Í atriðinu við Pylsubarinn sést nú lögreglubíllinn úr `src/assets/images/` í upprunageymslunni.
 
-## Prófanir
+### Prófanir á aðalgreininni
 
 Allar 69 prófunarskrárnar stóðust í einni keyrslu með grafíkuppfærslunni. Nýtt myndpróf tók til 80 samsetninga af stellingu, átt og aðdrætti Jólakattarins og 36 hreyfiramma hreindýra. Innihald myndskrár lögreglubílsins í sjálfstæðu útgáfunni samsvaraði frumskránni. Allar 127 gagnaskrár stóðust samanburð við skráðar gátsummur.
 
@@ -34,7 +36,7 @@ Allar 69 prófunarskrárnar stóðust í einni keyrslu með grafíkuppfærslunni
 
 ## Endurtaka prófanir
 
-Sjá [þróunarleiðbeiningar](../CONTRIBUTING.md) um uppsetningu og skipanir. Gátsumma sjálfstæðu útgáfunnar er SHA-256 `9e1aa9515c64fe71605a506cd3c607ed189172b9c24284465e82d8046ba7a01f`.
+Sjá [þróunarleiðbeiningar](../CONTRIBUTING.md) um uppsetningu og skipanir. Gátsumma sjálfstæðu aðalútgáfunnar við `fbe4371` er SHA-256 `9e1aa9515c64fe71605a506cd3c607ed189172b9c24284465e82d8046ba7a01f`.
 
 Langtímaprófið styður lyklaborð og snertiskjá. Bæði Gully og Raven luku níu verkefnum með fimm stjörnur í prófi þar sem einungis var notast við snertingu í hermun. Prófið les hnit og stöðu verkefna til að ákveða næstu skref. Tímarnir sýna að hægt er að ljúka vakt. Eftir er að prófa með nýjum leikmönnum sem þekkja ekki garðinn.
 

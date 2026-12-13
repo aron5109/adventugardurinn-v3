@@ -273,7 +273,7 @@ function createThrowBonus() {
 // Keep only one personal record per character, on this device. An extra
 // completed job always beats a faster finish. No identity or telemetry.
 function shiftRecord(character,jobs,stars,seconds){
-  const key='adventugardurinn-v3:best:'+character;
+  const key='adventugardurinn-v3:snjovaktin:best:'+character;
   const valid=entry=>entry&&[entry.jobs,entry.stars,entry.seconds].every(x=>Number.isSafeInteger(x)&&x>=0)&&entry.jobs<=9&&entry.stars<=5;
   const current={jobs,stars,seconds};
   if(!valid(current))return null;

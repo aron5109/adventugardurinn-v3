@@ -146,7 +146,7 @@ async function loadArt() {
 }
 function resize() {
   const box=scene.getBoundingClientRect();
-  const unit=Math.max(1,Math.min(2.4,box.height/330,Math.max(1.16,box.width/720)));
+  const unit=box.width<660?1.17:Math.max(1.5,Math.min(2.2,box.width/690));
   if(!box.width||!box.height)return;
   scene.width=Math.max(1,Math.round(box.width/unit));scene.height=Math.max(1,Math.round(box.height/unit));
   ctx.imageSmoothingEnabled=false;
@@ -766,10 +766,14 @@ let sodaState='sealed', sodaCinema=null;
 const lossDialog=$('#game-loss'), lossTitle=$('#game-loss-title'), lossText=$('#game-loss-text');
 const lossJail=$('#game-loss-jail'), lossRestart=$('#game-loss-restart');
 const policeCaption=$('#police-caption');
-const officerArt=$('#police-officer-art').cloneNode(true);
-officerArt.setAttribute('xmlns','http://www.w3.org/2000/svg');
-const policeSprites={car:$('#police-car-art'),officer:new Image()};
-policeSprites.officer.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(officerArt));
+const policeSprites={};
+for(const kind of ['car','officer']){
+  const svg=$('#police-'+kind+'-art').cloneNode(true);
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const bitmap=new Image();
+  bitmap.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  policeSprites[kind]=bitmap;
+}
 function stopSodaCinema(){
   stopParkEffect('siren');sodaCinema=null;
   delete $('#play').dataset.cinema;
@@ -870,13 +874,10 @@ function drawSodaCinema(dt){
   const carX=phase==='depart'||phase==='finish'?policeLerp(parkX,-width,departure):policeLerp(scene.width+width,parkX,arrival);
   const left=Math.round(carX-width/2), top=Math.round(carY-height);
   const car=policeSprites.car, officer=policeSprites.officer;
-  if(car.complete&&car.naturalWidth){
-    shadow(left+width*.49,top+height*.82,width*.46,height*.068,.28);
-    ctx.drawImage(car,left,top,width,height);
-  }
+  if(car.complete&&car.naturalWidth)ctx.drawImage(car,left,top,width,height);
   if(motionOK&&Math.floor(t*4)%2===0){
     // Two soft, localized blue pulses per second; no full-screen flash.
-    const x=left+Math.floor(width*.585), y=top+Math.floor(height*.052);
+    const x=left+Math.floor(width*.54), y=top+Math.floor(height*.07);
     ctx.fillStyle='#49beff38';ctx.fillRect(x-7*scale,y-4*scale,14*scale,9*scale);
     ctx.fillStyle='#70d4ff';ctx.fillRect(x-7*scale,y,3*scale,2*scale);ctx.fillRect(x+4*scale,y,3*scale,2*scale);
   }
@@ -2520,7 +2521,7 @@ window.addEventListener('keyup',e=>keys.delete(normalize(e.key)));
 window.addEventListener('blur',clearMovement);
 document.addEventListener('visibilitychange',()=>{clearMovement();lastTime=0;if(document.hidden){stageChoir.update({paused:true});stopParkEffects();}syncMusic();});
 const params = new URLSearchParams(location.search);
-const preferences='adventugardurinn-v3:options';
+const preferences='adventugardurinn-v3:snjovaktin:options';
 function saveOptions(){
   try{
     localStorage.setItem(preferences,JSON.stringify({
