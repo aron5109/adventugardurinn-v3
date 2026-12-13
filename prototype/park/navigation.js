@@ -83,3 +83,69 @@ function createGuideRoute(walk,localRoute) {
   }
   return {path,clear,reset(){cache=null;edges.clear();}};
 }
+
+// Give each numbered place a reachable approach on the park's walking
+// layer. The rink, the reindeer pen and the two rooms have real entrances.
+function placeApproach(place){
+  switch(place.id){
+    case 6:return {x:1340,y:1250};
+    case 7:case 12:return place;
+    case 10:return NIGHT_KAMAR.door;
+    case 13:return {x:deerGate.x+16,y:deerGate.y};
+    case 16:return HOTDOG_SHOP.door;
+    default:return {x:place.x,y:place.y-12};
+  }
+}
+function createMapPins(){
+  let selected=null;
+  const markers=[];
+  const map=$('#mini'),cancel=$('#cancel-pin'),list=$('#place-list');
+  function label(){
+    const node=$('#tracked-task-label');
+    const name=selected?selected.place.name:taskNames[trackedTask];
+    node.hidden=!name;
+    node.dataset.compact=name?'➤  '+name:'';
+    node.textContent=name?(selected?'Leið: '+selected.place.id+' · ':'Valið verkefni: ')+name:'';
+    $('#task-guide-status').textContent=name?'Leiðsögn virk: '+name+'.':'Leiðsögn lokið.';
+    cancel.hidden=!selected;
+  }
+  function clear(){
+    if(!selected)return;
+    selected=null;label();guidance.reset();
+  }
+  function choose(place){
+    if(!active||!$('#map-dialog').open)return;
+    if(selected?.place===place)clear();
+    else{
+      selected={id:'pin-'+place.id,placeId:place.id,place,point:placeApproach(place),description:place.id+' · '+place.name};
+      guidance.reset();label();
+    }
+    $('#map-dialog').close();
+  }
+  function arrive(){
+    if(!selected)return;
+    const {place,point}=selected;
+    const radius=place.id===16?HOTDOG_SHOP.approachRadius:place.id===10?NIGHT_KAMAR.approachRadius:12;
+    if(Math.hypot(point.x-player.x,point.y-player.y)>radius)return;
+    if(place.id===16&&!hotdogShop.inside&&!hotdogShop.nearDoor(player))return;
+    if(place.id===10&&!kamar.inside&&!kamar.nearDoor(player))return;
+    clear();
+    if(!reports.visible)announceNight('Staður '+place.id+' · '+place.name,'hint');
+  }
+  for(const place of PLACES){
+    const row=document.createElement('li'),button=document.createElement('button');
+    button.type='button';button.textContent=place.name;
+    button.title='Vísa leiðina · '+place.name;
+    button.addEventListener('click',()=>choose(place));
+    row.append(button);list.append(row);
+  }
+  cancel.addEventListener('click',()=>{clear();$('#map-dialog').close();});
+  map.addEventListener('click',event=>{
+    const bounds=map.getBoundingClientRect();
+    const dist=p=>Math.hypot(bounds.left+p.x*bounds.width/map.width-event.clientX,
+      bounds.top+p.y*bounds.height/map.height-event.clientY);
+    const nearest=markers.slice().sort((a,b)=>dist(a)-dist(b))[0];
+    if(nearest&&dist(nearest)<=18)choose(nearest.place);
+  });
+  return {clear,arrive,label,markers,get selected(){return selected;}};
+}

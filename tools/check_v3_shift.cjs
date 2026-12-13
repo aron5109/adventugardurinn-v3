@@ -17,10 +17,11 @@ async function main(){
     const target=process.argv[2]||'demo/gonguprofun.html';
     await page.goto(/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href);
     await page.click('#begin');
-    for(const role of ['gully','raven']){
+    for(const mode of ['gully','raven','all','all-raven']){
+      const role=mode.includes('raven')?'raven':'gully';
       await page.locator('label[for="'+(role==='raven'?'Raven':'Gully')+'"]').click();
       await page.click('#confirm');
-      const run=await page.evaluate(()=>{
+      const run=await page.evaluate(all=>{
         cancelAnimationFrame(animationId);
         // Run the simulated clock faster than real time. Paint one sample per
         // second. Keep every simulation and DOM update, including deadlines.
@@ -83,6 +84,71 @@ async function main(){
         moveTo(PLACES.find(p=>p.id===1),25,'Tree');
         wait(()=>nightEvents.tree==='sparks');
         press('f');tickOnce();verify(rewardedTasks.has('tree'),'Tree saved');
+        if(all){
+          // Long route. Every event starts from its normal scheduler. Complete
+          // all nine jobs before the final hand-in without setting any flags.
+          const act=id=>{
+            const n=nightChoices.findIndex(o=>o.id===id&&!o.disabled);
+            verify(n>=0&&n<=2,'Missing action '+id);
+            press(String(n+1));tickOnce(.02);
+          };
+          const hold=(k,until)=>{
+            key(k,true);
+            for(let i=0;i<240&&!until();i++)tickOnce(.05);
+            key(k,false);tickOnce(.02);verify(until(),'Indoor movement '+k);
+          };
+          const costume=()=>{
+            moveTo(NIGHT_KAMAR.door,11,'Cabin');
+            act('kamar');
+            verify(kamar.inside,'Enter cabin');
+            hold('d',()=>kamar.position.x>=93);
+            hold('w',()=>kamar.position.y<=68);
+            act('bear');
+            hold('a',()=>kamar.position.x<=64);
+            hold('s',()=>!kamar.inside);
+            log('Costume '+winterBear.phase);
+          };
+          moveTo(PLACES.find(p=>p.id===14),21,'Flag');
+          wait(()=>activeTasks.has('flag'));
+          act('flag');wait(()=>rewardedTasks.has('flag'),5);
+          const latch={x:deerGate.x+16,y:deerGate.y};
+          moveTo(latch,9,'Pen');
+          wait(()=>snowballQuest.phase==='leader'&&!winterStorm.active,180);
+          moveTo(snowLeader(),23,'Snowball leader');
+          act('snowballs');wait(()=>snowballQuest.phase==='cat',4);
+          for(let attempt=0;attempt<3&&snowballQuest.phase==='cat';attempt++){
+            moveTo(yuleCat(),22,'Cat');
+            act('snowballs');wait(()=>!snowballQuest.followCat,27);
+          }
+          verify(rewardedTasks.has('snowballs'),'Cat completed pursuit');
+          wait(()=>winterBear.phase==='reported');
+          costume();verify(winterBear.wearing,'Wearing costume');
+          moveTo(latch,9,'Gate');
+          wait(()=>winterDeer.phase==='broken',120);
+          act('deer');wait(()=>winterDeer.phase==='herd',4);
+          for(let i=0;i<3;i++){
+            wait(()=>winterDeer.deer.some(d=>d.state==='loose'),10);
+            const goal=nextObjective({id:'deer'});
+            moveTo(goal,13,'Reindeer '+(i+1));act('deer');
+            moveTo(latch,8,'Return '+(i+1));
+            wait(()=>winterDeer.count===i+1,12);
+          }
+          act('deer');verify(rewardedTasks.has('deer'),'Pen closed');
+          moveTo(PLACES.find(p=>p.id===11),22,'Little tree');
+          wait(()=>craftPhase==='lost'&&!winterStorm.active,160);
+          moveTo(craftOrnament,11,'Red star');act('craft');
+          moveTo(craftTree,17,'Hang star');act('craft');
+          verify(rewardedTasks.has('craft'),'Ornament returned');
+          moveTo(PLACES.find(p=>p.id===3),19,'Cocoa hut');
+          act('drink');act('snack');
+          verify(hotdogShop.wallet===(gully?750:1500),'Correct purchases after bonus, including Raven refusing the snack');
+          moveTo(fallenCarrot,9,'Carrot');
+          wait(()=>snowmanPhase==='lost',120);
+          act('snowman');moveTo(snowman,10,'Snowman');act('snowman');
+          verify(rewardedTasks.has('snowman'),'Carrot returned');
+          wait(()=>winterBear.phase==='return',210);
+          costume();verify(rewardedTasks.has('bear'),'Costume returned');
+        }
         moveTo(extinguisherStand,18,'Tool');
         press('f');tickOnce();verify(hasExtinguisher,'Tool picked up');
         wait(()=>grylaTaskActive(),160);
@@ -93,10 +159,11 @@ async function main(){
         verify(!active&&lossDialog.open&&lossDialog.dataset.outcome==='win','Win');
         draw=paint;drawSpeech=overlays;
         return {role:player.character,time:elapsed(),stars:starWalk.count,jobs:[...rewardedTasks],distance:Math.round(player.step)};
-      });
+      },mode.startsWith('all'));
       console.log('PASS',run);
       assert.equal(run.role,role);
-      assert.deepEqual(run.jobs,['toilet','tree','gryla']);
+      if(mode.startsWith('all'))assert.deepEqual(run.jobs,['toilet','tree','flag','snowballs','deer','craft','snowman','bear','gryla']);
+      else assert.deepEqual(run.jobs,['toilet','tree','gryla']);
       assert.equal(run.stars,5);
       assert.ok(run.distance>1500);
       await page.click('#game-loss-restart');

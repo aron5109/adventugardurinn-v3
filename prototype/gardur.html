@@ -158,7 +158,7 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
     </div>
     <div class="pad" role="group" aria-label="Göngustýring"><button data-dir="up" aria-label="Ganga upp"><i></i></button><button data-dir="left" aria-label="Ganga til vinstri"><i></i></button><button data-dir="down" aria-label="Ganga niður"><i></i></button><button data-dir="right" aria-label="Ganga til hægri"><i></i></button></div>
   </div>
-  <dialog id="map-dialog" aria-label="Garðkort"><header><div><p class="eyebrow">Aðventugarðurinn</p><h2>Garðkort</h2></div><button class="close">Loka</button></header><div class="map-layout"><canvas id="mini" width="440" height="416" aria-label="Kort með staðsetningu persónunnar og númerum staðanna"></canvas><ol id="place-list"></ol></div><p class="map-key"><b></b> <span id="map-marker"></span></p><p id="map-task" hidden></p></dialog>
+  <dialog id="map-dialog" aria-label="Garðkort"><header><div><p class="eyebrow">Veldu áfangastað</p><h2>Garðkort</h2></div><button class="close">Loka</button></header><div class="map-layout"><canvas id="mini" width="440" height="416" aria-label="Kort með staðsetningu persónunnar og númerum staðanna"></canvas><ol id="place-list"></ol></div><p class="map-key"><b></b> <span id="map-marker"></span><button type="button" id="cancel-pin" hidden>Hætta leiðsögn</button></p><p id="map-task" hidden></p></dialog>
   <dialog id="phone-dialog" class="phone-shell" aria-labelledby="phone-title" aria-describedby="phone-help">
     <div class="phone-top" aria-hidden="true"><span>◐</span><span class="call-camera"></span><i class="phone-battery"></i></div>
     <p class="phone-kicker">Sími Gully · tengiliður</p>
@@ -280,7 +280,7 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
     <details id="help"><summary>Hvernig spila ég?</summary>
       <p>Haltu garðinum gangandi. Þegar Grýla fer á stjá skaltu sækja slökkvitækið við Baksturskofann, stöðva hana og skila tækinu til að ljúka vaktinni.</p>
       <p>Gakktu með örvum, WASD eða stýripúðanum. Ýttu á bilslána eða snertu aðgerðina. Ef þú færð fleiri en einn valkost geturðu líka ýtt á 1, 2 eða 3. E opnar dyr eða síma, K er fyrir kamarinn og F fyrir verk á staðnum.</p>
-      <p>Opnaðu kortið með M og verkefnin með J. Ýttu á Esc til að gera hlé. Þú hefur fimm mínútur í hvert verk og fimmtán til að stöðva Grýlu.</p>
+      <p>Opnaðu kortið með M og verkefnin með J. Veldu stað á kortinu til að fá leiðsögn. Þegar þangað er komið vísar örin aftur á verkefnið. Ýttu á Esc til að gera hlé. Þú hefur fimm mínútur í hvert verk og fimmtán til að stöðva Grýlu.</p>
       <p>Safnaðu fimm gullstjörnum á stígunum og fáðu 750 kr. aukalega. Þú getur lokið vaktinni án þeirra. Flest leyst verkefni gefa bestu vaktina. Ef það er jafnt ráða stjörnurnar og svo tíminn.</p>
       <p>Gully getur hringt í Raven við kamarinn (10). Raven sækir sjálfur kerruna sunnan við svellið. Ýttu á bilslána eða snertu mælinn þegar hann er grænn. Hvert gott kast gefur tvö orkustig.</p>
       <p>Gully fær kakó og sykurpúða í Kakókofanum (3). Raven fær kaffi og pylsu á Pylsubarnum (16). Hvíldu þig við eldinn (15) til að ná orkunni upp.</p>

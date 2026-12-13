@@ -420,7 +420,6 @@ function renderIncidentUI() {
 }
 const tasksToggle=$('#tasks-toggle'), taskList=$('#task-list'), taskIntro=$('#task-intro');
 const taskRows=[...taskList.querySelectorAll('.quest-row[data-task]')];
-const trackedTaskLabel=$('#tracked-task-label');
 const taskNames={toilet:'Kamarinn við svellið',deer:'Hreindýrahliðið',bear:'Ísbjarnavaktin',tree:'Jólatréð',gryla:'Stöðva Grýlu',returnTool:'Slökkvitækið',flag:'Fáninn',snowballs:'Snjóboltar á gesti',snowman:'Nef snjókarlsins',craft:'Fokið jólaskraut'};
 const taskCopy={toilet:'Kamarinn er að fyllast. Farðu að stað 10 og hringdu í Raven.',
   deer:'Elding í hliðið! Lagaðu það á stað 13 áður en þú leiðir hreindýrin heim.',
@@ -496,14 +495,11 @@ function awardResolvedTasks(){
 function setTrackedTask(id){
   if(trackedTask===id)return;
   trackedTask=id;
-  trackedTaskLabel.hidden=!id;
-  trackedTaskLabel.dataset.compact=id?'➤  '+taskNames[id]:'';
-  trackedTaskLabel.textContent=id?'Valið verkefni: '+taskNames[id]:'';
+  mapPins.label();
   for(const row of [incidentCard,...taskRows]){
     if(row.dataset.task===id)row.setAttribute('aria-current','true');
     else row.removeAttribute('aria-current');
   }
-  $('#task-guide-status').textContent=id?'Leiðsögn virk: '+taskNames[id]+'.':'Leiðsögn lokið.';
 }
 function setTaskList(open){
   taskList.hidden=!open;
@@ -600,7 +596,7 @@ for(const row of [incidentCard,...taskRows]){
   row.addEventListener('click',event=>{
     // The map/incident buttons keep their own action. The rest of the card tracks it directly.
     if(event.target.closest('button:not(.select-task)')||!activeTasks.has(row.dataset.task))return;
-    clearMovement();setTrackedTask(row.dataset.task);setTaskList(false);
+    clearMovement();mapPins.clear();setTrackedTask(row.dataset.task);setTaskList(false);
     scene.focus({preventScroll:true});draw();
   });
 }
@@ -1453,7 +1449,7 @@ function resetPosition() {
   hotdogShop.reset();kamar.reset();treeSprayElapsed=null;sprayTarget=null;hasExtinguisher=false;extinguisherReturn=null;grylaReported=false;grylaResolved=false;
   delete $('#play').dataset.room;
   if($('#shop-dialog').open)$('#shop-dialog').close();
-  resetSpeech();guidance.reset();reports.reset();starWalk.reset();throwBonus.reset();
+  resetSpeech();mapPins.clear();guidance.reset();reports.reset();starWalk.reset();throwBonus.reset();
   $('#star-count').textContent='0/5';$('#shift-time').textContent='0:00';
   toiletIncident.reset('raven');resetTaskPace(); // No incident is active at the start of a fresh shift.
   vaktStartsAt=clock;winterStorm.reset();winterDeer.reset();renderDeerTask();winterBear.reset();bearWaveFrom=-10;bearWaveGuests=[];renderBearTask();winterSnowball.reset();snowballQuest.reset();winterTrailer.reset(player.character);winterRoamers.reset();flagCallElapsed=null;$('#test-storm').disabled=false;renderStorm();renderCallOverlay();
@@ -2040,7 +2036,7 @@ function tick(time){
     const focus=snowballQuest.followCat?yuleCat()||player:player;
     if(!indoors)lens.follow(focus,dt,targetScale,scene.width,scene.height,motionOK);
     if(pass===steps-1 || clock>=nextTaskDeadline()-deadlineEpsilon){
-      updateVitals();updateLocation();renderShopUI();renderNightActions();renderTasks();
+      updateVitals();updateLocation();renderShopUI();renderNightActions();renderTasks();mapPins.arrive();
       if(!active)return;
     }
     }
@@ -2101,15 +2097,16 @@ function nextObjective(target){
   return winterDeer.deer.filter(d=>d.state==='loose').sort((a,b)=>distance(a)-distance(b))[0]||gate;
 }
 function taskGuide(){
-  if(!trackedTask||snowballQuest.followCat||winterTrailer.locksPlayer||hotdogShop.inside||kamar.inside)return null;
-  if(trackedTask==='toilet'&&!manualJob()&&toiletIncident.phase!=='reported')return null;
-  if(trackedTask==='bear'&&winterBear.phase==='performing')return null;
-  if(trackedTask==='deer'&&winterDeer.flash>0)return null; // the lightning already points there
-  const target=mapObjectives().find(o=>o.id===trackedTask);
+  const pin=mapPins.selected,guideId=pin?.id||trackedTask;
+  if(!guideId||snowballQuest.followCat||winterTrailer.locksPlayer||hotdogShop.inside||kamar.inside)return null;
+  if(guideId==='toilet'&&!manualJob()&&toiletIncident.phase!=='reported')return null;
+  if(guideId==='bear'&&winterBear.phase==='performing')return null;
+  if(guideId==='deer'&&winterDeer.flash>0)return null; // the lightning already points there
+  const target=pin||mapObjectives().find(o=>o.id===guideId);
   if(!target)return null;
   const goal=nextObjective(target);
-  if(Math.hypot(goal.x-player.x,goal.y-player.y)<=(trackedTask==='craft'?craftReach():14))return null;
-  const route=guidance.path(player,goal,trackedTask,winterDeer.gateClosed);
+  if(Math.hypot(goal.x-player.x,goal.y-player.y)<=(pin?6:guideId==='craft'?craftReach():14))return null;
+  const route=guidance.path(player,goal,guideId,winterDeer.gateClosed);
   const point=route.length>1?route[0]:goal;
   const [x,y]=project(point.x,point.y), scale=camera.scale;
   const compact=scene.height<360;
@@ -2133,11 +2130,11 @@ function taskGuide(){
   const edge=x<0||x>scene.width||y<0||y>scene.height;
   const toward=(px,py)=>{
     const [tx,ty]=edge?[x,y]:[x,y-Math.min(8*scale,height/2)];
-    return {x:px,y:py,angle:Math.atan2(ty-py,tx-px),id:trackedTask,edge};
+    return {x:px,y:py,angle:Math.atan2(ty-py,tx-px),id:guideId,edge};
   };
   if(point!==goal&&!edge&&fits(x,y)&&Math.hypot(x-scene.width/2,y-scene.height*.55)>46){
     const [nx,ny]=project(route[1].x,route[1].y);
-    return {x,y,angle:Math.atan2(ny-y,nx-x),id:trackedTask,edge:false};
+    return {x,y,angle:Math.atan2(ny-y,nx-x),id:guideId,edge:false};
   }
   if(edge){
     const cx=(left+right)/2,cy=(top+bottom)/2,dx=x-cx,dy=y-cy;
@@ -2184,7 +2181,8 @@ function drawMap(taskId=null){
   const scale=Math.min(w/1840,h/1720);
   const pos=(x,y)=>[w/2+((x-960)*rotationCos-(y-860)*rotationSin)*scale,
     h/2+depth(x-960,y-860)*scale];
-  const objectives=mapObjectives(),selected=objectives.find(o=>o.id===taskId);
+  const objectives=mapObjectives(),selected=mapPins.selected||objectives.find(o=>o.id===taskId);
+  mapPins.markers.length=0;
   m.lineWidth=1;
   m.fillStyle='#425f85';m.fillRect(0,0,w,h);
   m.save();m.translate(w/2,h/2);m.rotate(rotationRadians);m.scale(scale,scale);
@@ -2200,6 +2198,7 @@ function drawMap(taskId=null){
   const offsets={1:[-2,18],2:[21,14],3:[32,-1],4:[24,-15],5:[10,-25],8:[-18,-7],9:[-11,15],15:[-13,-23]};
   for(const p of PLACES){
     const [x,y]=pos(p.x,p.y),[dx,dy]=offsets[p.id]||[0,0];
+    mapPins.markers.push({place:p,x:x+dx,y:y+dy});
     m.strokeStyle='#32465e';m.beginPath();m.moveTo(x,y);m.lineTo(x+dx,y+dy);m.stroke();
     m.fillStyle='#192e43';m.beginPath();m.arc(x+dx,y+dy,8,0,Math.PI*2);m.fill();
     m.fillStyle='#ffdb93';m.font='bold 10px sans-serif';m.textAlign='center';m.fillText(p.id,x+dx,y+dy+3.5);
@@ -2230,7 +2229,8 @@ function drawMap(taskId=null){
   const legend=$('#map-task');
   const shown=selected?[selected]:objectives;
   const bits=shown.map(o=>o.description);
-  if(!selected||taskId==='toilet'){
+  if(mapPins.selected&&trackedTask)bits.push('Síðan tekur við verkefnið „'+taskNames[trackedTask]+'“.');
+  if(!selected||selected.id==='toilet'){
     if(mapPartner)bits.push('Blágrænn punktur: '+(patrol?.name||'Raven')+'.');
     if(parked&&player.character==='raven')bits.push('Blágrænn ferningur: bíllinn og kerran.');
   }
@@ -2248,7 +2248,7 @@ let returnToTasks=false;
 function openPanel(panel,taskId=null){
   stopParkEffects();
   returnToTasks=panel.id==='map-dialog'&&!!taskId;
-  if(returnToTasks&&activeTasks.has(taskId))setTrackedTask(taskId);
+  if(returnToTasks&&activeTasks.has(taskId)){mapPins.clear();setTrackedTask(taskId);}
   setTaskList(false);clearMovement();if(panel.id==='map-dialog')drawMap(taskId||trackedTask);panel.showModal();syncMusic();lastTime=0;
 }
 $('#begin').addEventListener('click', showPicker);
@@ -2319,7 +2319,7 @@ for(const dialog of document.querySelectorAll('dialog')){
     }
   });
 }
-for(const place of PLACES){const li=document.createElement('li');li.textContent=place.name;$('#place-list').append(li);}
+const mapPins=createMapPins();
 zoomInput.addEventListener('input',()=>{
   targetScale=baseScale*zoomInput.valueAsNumber/100;
   $('#zoom-value').value=zoomInput.value+'%';

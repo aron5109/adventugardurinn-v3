@@ -320,3 +320,22 @@ summary{font-weight:700;color:var(--ice);padding:10px 0}
   #shift-summary{padding:6px 0;margin:8px 0}
   #game-loss-jail{width:50px;margin-bottom:6px}
 }
+#mini{cursor:pointer;touch-action:manipulation}
+#place-list button{
+  display:block;text-align:left;min-height:24px;width:100%;padding:2px 0;line-height:1.2;
+  font:inherit;line-height:1.2;color:inherit;background:transparent;border:0;box-shadow:none
+}
+#place-list li:hover button,#place-list li:focus-within button{color:var(--gold);text-decoration:underline}
+#cancel-pin{font-size:13px;padding:5px 8px;min-height:32px;margin-left:auto}
+.map-key{flex-wrap:wrap}
+@media(max-height:480px) and (orientation:landscape){
+  #map-dialog #place-list button{padding:0;min-height:20px}
+  #map-dialog #map-task{align-self:center}
+}
+@media(max-height:640px) and (orientation:portrait){
+  #map-dialog #mini{max-width:32svh}
+  #map-dialog .eyebrow{font-size:13px}
+  #map-dialog header{margin-bottom:8px}
+  #map-dialog #place-list{font-size:12px}
+  #map-dialog #map-task{font-size:13px}
+}
