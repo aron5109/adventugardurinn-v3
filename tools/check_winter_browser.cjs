@@ -84,7 +84,7 @@ async function main(){
     assert.equal(await desktop.evaluate(()=>canWalk(player.x,player.y)&&!winterTrailer.locksPlayer&&winterTrailer.poses.length===0),true);
     pass('Raven takes the trailer, shovels, drives it away, and gets controls back');
     await desktop.evaluate(()=>{ Object.assign(player,{x:940,y:929});Object.assign(camera,{x:940,y:929}); });
-    assert.deepEqual(await desktop.evaluate(()=>winterRoamers.entities().map(e=>e.id).sort()),['cat','gryla','mayor']);
+    assert.deepEqual(await desktop.evaluate(()=>winterRoamers.entities().map(e=>e.id).sort()),['cat','gryla','guest-a','guest-b',...Array.from({length:7},(_,i)=>'guest-park-'+i),'gully','mayor']);
     assert.deepEqual(errors,[]);
     pass('both screen sizes render without script errors');
     console.log(checks+'/'+checks+' passed ('+browser.version()+')');

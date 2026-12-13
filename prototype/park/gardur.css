@@ -262,3 +262,31 @@ summary{font-weight:700;color:var(--ice);padding:10px 0}
   #mini{max-width:45svh;justify-self:center}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* Preserve the same reading order on narrow phones. Abbreviations match
+   terms used on signs and in the journal. The full names stay in the DOM. */
+@media(max-width:530px){
+  #tracked-task-label{font-size:0;max-width:calc(100% - 138px)}
+  #tracked-task-label:before{content:attr(data-compact);font:700 13px/18px var(--body)}
+  .location{gap:4px;padding-inline:6px}
+  .location strong{font:700 14px/1.1 var(--body);white-space:normal}
+}
+@media(max-width:420px){
+  .location .glyph{display:none}
+  #location-name{font-size:0}
+  #location-name:before{content:attr(data-compact);font:700 14px/1.1 var(--body)}
+  .rail{gap:6px}
+}
+@media(max-width:360px){
+  #tasks-toggle .glyph{display:none}
+  #tracked-task-label:before{font-size:12px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  #map-dialog[open]{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:6px 16px;padding:10px 14px;max-height:calc(100dvh - 14px)}
+  #map-dialog header{grid-area:1/2;margin:0}
+  #map-dialog header .eyebrow{display:none}
+  #map-dialog .map-layout{display:contents}
+  #map-dialog #mini{grid-area:1/1/4/2;max-width:min(100%,90svh);align-self:center}
+  #map-dialog #place-list{grid-area:2/2;line-height:1.35;column-gap:26px;overflow-wrap:anywhere}
+  #map-dialog .map-key{grid-area:4/1;margin:0;font-size:13px}
+  #map-dialog #map-task{grid-column:2;grid-row:3/5;margin:0;font-size:13px;line-height:1.28}
+}

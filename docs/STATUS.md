@@ -1,5 +1,5 @@
 # Staða v3 · 13. desember 2026
 
-Leikjahandbókin og notkunarskilmálar liggja fyrir. Staðfest að smíði frumútgáfu samsvarar HTML-skránni í upprunaverkefninu. Engin vefbirting.
-Flutningi frumkóða lokið. Prófanir á fyrri útgáfu standa yfir.
-Myndavél, notendaviðmót og leiðsögn komin inn. Endurprófanir og samfelld vakt beggja persóna eftir.
+Leikjahandbók, hugbúnaður, grafík, sjálfstæð útgáfa og skilmálar eru í nýju vinnueintaki. Upprunaverkefnið er óbreytt. Engin birting á GitHub eða vefnum.
+
+Staðfest að hægt er að vinna með báðum persónum og að hraði sé stöðugur við ólíka tíðni skjáuppfærslu. Vinnuskrá geymir niðurstöður. Eftir stendur að yfirfara lokaáfanga vaktar og keyra aftur öll prófin í sömu útgáfu.

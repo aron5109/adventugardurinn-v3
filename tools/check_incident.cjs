@@ -62,7 +62,7 @@ async function screenshot(page, name) {
 async function startGully(page) {
   page.setDefaultTimeout(8000);
   page.on('pageerror', error => runtimeErrors.push(error.message));
-  await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+  await page.goto(url+(url.includes('?')?'&':'?')+'debug=1', { waitUntil: 'load', timeout: 60000 });
   await page.locator('#begin').click();
   await page.locator('#confirm').click();
   await page.waitForFunction(() => active && images.ground);

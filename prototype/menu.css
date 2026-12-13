@@ -198,3 +198,4 @@ input:checked+.frame .marker:after{content:"";width:11px;height:6px;border:solid
   #picker .back{vertical-align:middle;margin-top:8px}
   .hint{display:none}
 }
+#picker .frame,#picker .face{height:100%}

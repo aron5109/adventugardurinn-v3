@@ -15,9 +15,9 @@ function createGuideRoute(walk,localRoute) {
   ].map(([x,y])=>({x,y})).filter(p=>walk(p.x,p.y));
   const edges=new Map();
   let cache=null;
-  function clear(a,b){
-    const n=Math.ceil(dist(a,b)/2);
-    for(let i=1;i<n;i++){
+  function clear(a,b,range=Infinity){
+    const n=Math.ceil(dist(a,b)/1.5);
+    for(let i=1;i<n&&i*1.5<=range;i++){
       if(!walk(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;
     }
     return true;
@@ -69,9 +69,14 @@ function createGuideRoute(walk,localRoute) {
   }
   function path(start,goal,id,closed){
     if(cache&&cache.closed!==closed){edges.clear();cache=null;}
-    if(!cache||cache.id!==id||dist(goal,cache.goal)>20||dist(start,cache.start)>32){
-      cache={start:{x:start.x,y:start.y},goal:{x:goal.x,y:goal.y},id,closed,points:route(start,goal)};
+    // An eight-way turn can cut into the rounded corner of a hut even
+    // before the usual 32-unit refresh. Recheck the walking lane locally.
+    const blocked=cache?.points.length&&dist(start,cache.checked)>1.5&&
+      !clear(start,cache.points[0],35);
+    if(blocked||!cache||cache.id!==id||dist(goal,cache.goal)>12||dist(start,cache.start)>32){
+      cache={checked:{x:start.x,y:start.y},start:{x:start.x,y:start.y},goal:{x:goal.x,y:goal.y},id,closed,points:route(start,goal)};
     }
+    if(dist(start,cache.checked)>1.5)cache.checked={x:start.x,y:start.y};
     const points=cache.points;
     while(points.length>1&&dist(start,points[0])<18&&clear(start,points[1]))points.shift();
     return points;

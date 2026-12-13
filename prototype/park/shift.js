@@ -170,3 +170,39 @@ function beginTitleSnow(canvas){
   }
   requestAnimationFrame(render);
 }
+
+// Project the HUD into the same coordinate space as the arrow and speech.
+// ResizeObserver invalidates cached rectangles on text wrap, rotation or
+// show/hide. A steady camera frame does not force synchronous page layout.
+function createHudClearance(canvas) {
+  const nodes=Array.from(document.querySelectorAll(
+    '.location,.actions,.shift-info,#tracked-task-label,#call-overlay,#task-intro,'+
+    '#night-alert,#need-notice,#storm-banner,.profile,.pad,.shop-card,#night-actions'));
+  let dirty=true,areas=[];
+  const invalidate=()=>{dirty=true;};
+  const sizes=new ResizeObserver(invalidate);
+  const visibility=new MutationObserver(invalidate);
+  for(const node of nodes){
+    sizes.observe(node);
+    visibility.observe(node,{attributes:true,attributeFilter:['hidden']});
+  }
+  sizes.observe(canvas);
+  function boxes(){
+    if(!dirty)return areas;
+    const bounds=canvas.getBoundingClientRect();
+    if(!bounds.width||!bounds.height)return [];
+    const sx=canvas.width/bounds.width,sy=canvas.height/bounds.height;
+    areas=[];
+    for(const node of nodes){
+      if(node.hidden)continue;
+      const r=node.getBoundingClientRect();
+      if(!r.width||!r.height)continue;
+      areas.push({left:(r.left-bounds.left-4)*sx,right:(r.right-bounds.left+4)*sx,
+        top:(r.top-bounds.top-4)*sy,bottom:(r.bottom-bounds.top+10)*sy});
+    }
+    dirty=false;
+    return areas;
+  }
+  const free=(x,y,w,h)=>!boxes().some(r=>x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top);
+  return {invalidate,free};
+}
