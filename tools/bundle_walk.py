@@ -28,7 +28,11 @@ def build_html():
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', source_text, html)
     html = re.sub(r'<script src="([^"]+)"></script>', source_text, html)
     html = re.sub(r"\.\./assets/[\w/-]+\.(?:webp|mp3|wav|woff)", embedded_asset, html)
-    return html
+    # Keep the licence available even when the HTML is separated from the repository.
+    licence = (ROOT / "LICENSE").read_text(encoding="utf-8").strip()
+    if "--" in licence:
+        raise ValueError("Licence must not contain an HTML comment delimiter")
+    return html.replace("<html lang=", f"<!--\n{licence}\n-->\n<html lang=", 1)
 
 
 def main():

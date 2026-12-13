@@ -60,8 +60,6 @@ The reference build is aron5109/adventugardurinn-gemini-fixes at 027166e32b54490
 - Test missing audio, disabled local storage, backgrounding, interruption during a touch and a second run as the other character.
 - Run the logic and browser suites against the standalone build. Record limits, including which devices were simulated. Keep the source repository untouched. Do not publish a public demo without a release decision.
 
-© 2026 Aron Þór Guðmundsson. All rights reserved.
-
 ## Replay and timing
 
 Raven can tap during the upstroke to recover two energy per good throw. The shovel releases at 68% of each 1.6-second stroke. The input window spans 53–83%, with one attempt per stroke. A player who skips this still gets the entire job and its normal reward. The throw prompt uses words as well as colour. Reduced motion hides the moving cursor.
@@ -71,3 +69,5 @@ Only winning shifts enter the personal record. Compare resolved jobs first, then
 ## Finding the way
 
 Select a numbered dot or a name on the map for a detour. Walkers should land on a usable approach, especially at the rink, the reindeer gate, the toilet door and Pylsubarinn. On arrival or cancellation, the previous assignment takes over again. Selecting an assignment in the journal cancels a detour. Travel uses active shift time and reading the map pauses the clock. Opening a menu should never buy an item or commit the player to an encounter.
+
+© 2026 Aron Þór Guðmundsson. All rights reserved.

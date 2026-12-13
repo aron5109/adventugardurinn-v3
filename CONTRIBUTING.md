@@ -34,6 +34,10 @@ Ef Chromium er þegar uppsett má skilgreina `CHROMIUM_PATH` með fullri slóð 
 - Prófanavalmyndin í stillingum birtist á [staðbundinni prófunarslóð](http://127.0.0.1:3000/?debug=1). Þar má kalla fram snjóbyl, fokið skraut, ísbjörn og snjókarl. T sýnir talblöðrur. Met vistast ekki í prófunarham.
 - Við breytingar á myndum eða letri skaltu keyra viðeigandi smíðaforrit í `tools/` og síðan endurbyggja HTML-skrána. Samanburður mynda byggir á sömu útgáfu myndasafns og sama WebP-kóðara.
 
+Við breytingar á gögnum skaltu staðfesta uppruna og réttindi, uppfæra [réttindaskrána](COPYRIGHT.md) og endurgera skrá yfir gátsummur með `python3 tools/asset_manifest.py`.
+
+Til að bera saman vinnslutíma í upphafi vaktar, á göngu og við eld má keyra `node tools/profile.cjs`. Niðurstöðurnar sýna millisekúndur við keyrslu í Chromium. Þær segja ekkert um skjátíðni síma.
+
 ## Ný einkageymsla á GitHub
 
 Þetta eintak er sjálfstætt Git-verkefni. Afþjappaðu möppunni með Git-sögunni og opnaðu hana í skipanalínu. Staðfestu að `git status` sýni greinina `main` og að GitHub CLI sé skráð inn sem `aron5109` á github.com. Ef innskráningu vantar má nota `gh auth login`.

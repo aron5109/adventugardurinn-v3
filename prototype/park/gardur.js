@@ -54,7 +54,7 @@ function stopParkEffect(name){
   if(item.playing){item.playing.stop();item.playing=null;}
   item.gain=null;item.volume=null;item.el.pause();
 }
-function stopParkEffects(){for(const name of parkEffects.keys())stopParkEffect(name);}
+function stopParkEffects(){stopCues();for(const name of parkEffects.keys())stopParkEffect(name);}
 function playParkEffect(name,volume=.67,loop=false){
   if(!effectsEnabled.checked||document.hidden)return;
   const item=parkEffects.get(name);
@@ -486,7 +486,7 @@ function awardResolvedTasks(){
     if(!done||rewardedTasks.has(id))continue;
     rewardedTasks.add(id);
     needs.stress=Math.max(0,needs.stress-25);
-    playCue(id==='gryla'?'all':'job');
+    if(id!=='gryla')playCue('job');
     announceNight('Lokið · '+taskNames[id]+'  ✓','success');
     changed=true;
   }
@@ -760,7 +760,8 @@ function finishGame({title='Leiknum er lokið',message,jail=false,won=false}){
   const record=won&&!labEnabled?shiftRecord(player.character,rewardedTasks.size,starWalk.count,Math.floor(clock-vaktStartsAt)):null;
   const best=$('#best-shift');
   best.hidden=!record;
-  if(record)best.textContent=(record.improved?'Nýtt met':'Besta vakt')+' · '+characters[player.character].name+
+  if(record)best.textContent=record.improved?'Nýtt met · '+characters[player.character].name:
+    'Besta vakt · '+characters[player.character].name+
     '  /  '+record.jobs+' verkefni  /  '+record.stars+' ★  /  '+taskTimeLabel(record.seconds);
   const stars=$('#end-stars');
   stars.hidden=!won;
@@ -772,6 +773,7 @@ function finishGame({title='Leiknum er lokið',message,jail=false,won=false}){
     brush.globalAlpha=1;
   }
   reports.reset();lossDialog.showModal();
+  if(won)playCue('all');
   active=false;cancelAnimationFrame(animationId);
   stageChoir.update({paused:true});syncMusic();
   lossRestart.focus({preventScroll:true});
@@ -871,7 +873,7 @@ function drawSodaCinema(dt){
 lossDialog.addEventListener('cancel',event=>event.preventDefault());
 lossRestart.addEventListener('click',()=>{
   if(!lossDialog.open)return;
-  lossDialog.close();
+  stopCues();lossDialog.close();
   scene.hidden=true;$('#hud').hidden=true;
   music.currentTime=0;showPicker();
 });
@@ -1759,26 +1761,46 @@ function drawIncidentMarker() {
   ctx.fillStyle='#14273c';ctx.font='bold 12px system-ui';ctx.textAlign='center';
   ctx.fillText(toiletIncident.phase==='complete'?'✓':'10',x,y+5);ctx.restore();
 }
-function drawArch(o) {
-  const c=camera.scale,groundY=project(o.x,o.y)[1];
-  if(groundY<-25||groundY>scene.height+90*c)return;
-  // The two feet are offset along the diagonal path; the crown stays vertical above them.
-  function arcPoint(t) {
-    const side=-Math.cos(Math.PI*t);
-    return project(o.x+side*25,o.y-side*10,Math.sin(Math.PI*t)*35);
+// All eight archways have the same profile. Rasterise the metal and
+// bulbs together once per zoom, then depth-sort the eight independent spans.
+let archSprite=null;
+function buildArch(c){
+  const w=Math.ceil(34*c),h=Math.ceil(46*c);
+  const canvas=document.createElement('canvas');
+  canvas.width=2*w+2;canvas.height=h+Math.ceil(21*c);
+  const brush=canvas.getContext('2d');
+  brush.imageSmoothingEnabled=false;
+  const points=Array.from({length:29},(_,i)=>{
+    const t=Math.PI*i/28,side=-Math.cos(t);
+    const x=side*25,y=-side*10;
+    return [w+Math.round((x*rotationCos-y*rotationSin)*c),
+      h+Math.round((depth(x,y)*camera.pitch-Math.sin(t)*35*camera.elevation)*c)];
+  });
+  brush.beginPath();
+  for(const [i,p] of points.entries())if(i)brush.lineTo(...p);else brush.moveTo(...p);
+  brush.strokeStyle='#455d7f';brush.lineWidth=Math.max(1,2.4*c);brush.stroke();
+  brush.strokeStyle='#c2d0e4';brush.lineWidth=Math.max(1,1.4*c);brush.stroke();
+  const size=Math.round(12*c);
+  for(let i=0;i<points.length;i+=2){
+    const [x,y]=points[i];
+    if(i%4===0){
+      brush.globalAlpha=.55;brush.drawImage(warmLight,x-(size>>1),y-(size>>1),size,size);
+      brush.globalAlpha=1;
+    }
+    brush.fillStyle='#d4eaff77';brush.fillRect(Math.round(x-2*c),Math.round(y-2*c),Math.round(4*c),Math.round(4*c));
+    brush.fillStyle='#fffbed';brush.fillRect(Math.round(x-.7*c),Math.round(y-c),Math.round(1.5*c),Math.round(1.6*c));
   }
-  ctx.save();
+  return {c,w,h,canvas};
+}
+function drawArch(o){
+  const c=camera.scale,[x,y]=project(o.x,o.y);
+  if(y<-21*c||y>scene.height+46*c||x<-34*c||x>scene.width+34*c)return;
+  if(!archSprite||Math.abs(archSprite.c-c)>.004)archSprite=buildArch(c);
   const [px,py]=project(player.x,player.y);
-  if(Math.abs(project(o.x,o.y)[0]-px)<30*c&&groundY>=py&&groundY-py<37*c)ctx.globalAlpha=.24;
-  const points=Array.from({length:29},(_,i)=>arcPoint(i/28));
-  ctx.beginPath();for(const [i,p] of points.entries()){if(i===0)ctx.moveTo(...p);else ctx.lineTo(...p);}
-  ctx.strokeStyle='#455d7f';ctx.lineWidth=Math.max(1,2.4*c);ctx.stroke();
-  ctx.strokeStyle='#c2d0e4';ctx.lineWidth=Math.max(1,1.4*c);ctx.stroke();
-  for(let i=0;i<points.length;i+=2) {
-    const [x,y]=points[i];if(i%4===0)lampHalo(x,y,12*c,.55);
-    ctx.fillStyle='#d4eaff77';ctx.fillRect(x-2*c,y-2*c,4*c,4*c);
-    ctx.fillStyle='#fffbed';ctx.fillRect(x-c*.7,y-c,Math.max(1,1.5*c),Math.max(1,1.6*c));
-  }
+  const near=Math.min(1,(31*c-Math.abs(x-px))/(7*c),(41*c-(y-py))/(7*c));
+  ctx.save();
+  if(near>0&&y>=py)ctx.globalAlpha=1-.78*near;
+  ctx.drawImage(archSprite.canvas,x-archSprite.w,y-archSprite.h);
   ctx.restore();
 }
 // The adult and child share an easy circuit; the third skater takes a wider,
@@ -2029,9 +2051,10 @@ function tick(time){
       const count=starWalk.count+'/5';
       $('#star-count').textContent=count;
       playCue(all?'all':'star');
-      player.energy=Math.min(characters[player.character].maxEnergy,player.energy+5);
+      const restored=Math.min(5,characters[player.character].maxEnergy-player.energy);
+      player.energy+=restored;
       if(all){hotdogShop.earnStarBonus();announceNight('Allar fimm stjörnurnar! Þú færð 750 kr.','success');}
-      else announceNight('Gullstjarna '+count+'  ·  Orka +5','success');
+      else announceNight('Gullstjarna '+count+(restored>=.5?'  ·  Orka +'+Math.round(restored):'  ·  Full orka'),'success');
     }
     const focus=snowballQuest.followCat?yuleCat()||player:player;
     if(!indoors)lens.follow(focus,dt,targetScale,scene.width,scene.height,motionOK);
@@ -2047,7 +2070,15 @@ function tick(time){
   }
   const choirLevel=stageChoir.update({time:clock,distance:hotdogShop.inside||kamar.inside||winterStorm.active?Infinity:Math.hypot(player.x-807,player.y-552),
     enabled:musicEnabled.checked,paused});
-  music.volume=.4*(1-choirLevel);
+  // Let calls sit above the music without abrupt jumps or a stream of
+  // redundant volume events while the mixer is steady.
+  const inCall=mayorCalling()||toiletIncident.phase==='calling';
+  const targetVolume=(inCall ? .16 : .4)*(1-choirLevel);
+  const change=targetVolume-music.volume;
+  if(!paused&&Math.abs(change)>.0001){
+    music.volume=Math.abs(change)<.002?targetVolume:
+      Math.min(1,Math.max(0,music.volume+change*(1-Math.exp(-9*dt))));
+  }
   if(active){
     if(!paused){draw();drawSpeech();}
     animationId=requestAnimationFrame(tick);
@@ -2399,6 +2430,10 @@ function useAction(key){
   if(index>=0)nightButtons[index].click();
   else if((key===' '||key==='e')&&!shopCard.hidden&&!shopAction.hidden&&!shopAction.disabled)shopAction.click();
 }
+// One physical press must never confirm a second dialog or purchase.
+document.addEventListener('keydown',event=>{
+  if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();
+},{capture:true});
 function normalize(key){return key.length===1?key.toLowerCase():key;}
 window.addEventListener('keydown',e=>{
   if(!active||sodaCinema||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
@@ -2434,7 +2469,8 @@ const preferences='adventugardurinn-v3:options';
 function saveOptions(){
   try{
     localStorage.setItem(preferences,JSON.stringify({
-      music:musicEnabled.checked,effects:effectsEnabled.checked,zoom:zoomInput.valueAsNumber
+      music:musicEnabled.checked,effects:effectsEnabled.checked,zoom:zoomInput.valueAsNumber,
+      fire:fireMotion.checked,deer:deerMotion.checked
     }));
   }catch{} // Private browsing may disable persistent storage.
 }
@@ -2442,12 +2478,14 @@ try{
   const saved=JSON.parse(localStorage.getItem(preferences)||'{}');
   if(typeof saved.music==='boolean')musicEnabled.checked=saved.music;
   if(typeof saved.effects==='boolean')effectsEnabled.checked=saved.effects;
+  if(motionOK&&typeof saved.fire==='boolean')fireMotion.checked=saved.fire;
+  if(motionOK&&typeof saved.deer==='boolean')deerMotion.checked=saved.deer;
   if(Number.isInteger(saved.zoom)&&saved.zoom>=70&&saved.zoom<=160){
     zoomInput.value=saved.zoom;zoomInput.dispatchEvent(new Event('input'));
   }
   updateMusicControl();
 }catch{}
-for(const control of [musicEnabled,effectsEnabled,zoomInput])control.addEventListener('change',saveOptions);
+for(const control of [musicEnabled,effectsEnabled,zoomInput,fireMotion,deerMotion])control.addEventListener('change',saveOptions);
 $('#title-sound').addEventListener('click',saveOptions);
 const legacyGully = params.get('gully') === '1';
 if (legacyGully || params.get('screen') === 'selection') showPicker();

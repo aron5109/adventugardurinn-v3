@@ -12,7 +12,7 @@
     "test": "node tools/test.cjs",
     "github:private": "node tools/publish-private.cjs",
     "test:soak": "node tools/soak.cjs",
-    "test:assets": "python3 tools/sprites.py && python3 tools/build_walk_art.py --check && python3 tools/build_shop_art.py --check && python3 tools/build_incident_art.py --check && python3 tools/build_font.py --check"
+    "test:assets": "python3 tools/sprites.py && python3 tools/build_walk_art.py --check && python3 tools/build_shop_art.py --check && python3 tools/build_incident_art.py --check && python3 tools/build_font.py --check && python3 tools/asset_manifest.py --check"
   },
   "license": "UNLICENSED",
   "author": "Aron Þór Guðmundsson",

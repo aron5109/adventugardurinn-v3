@@ -18,26 +18,45 @@ const STAGE_MOTION = (() => {
     const d=((x-cx)/rx)**2+((y-cy)/ry)**2;
     return d<1?(1-d)**1.2:0;
   }
-  function displacement(x,y,frame){
-    if(frame===0||x<38||x>135||y<62||y>127)return [0,0];
-    const t=frame*tau/count, blend=Math.min(1,frame/3,(count-frame)/3);
-    // Each figure moves against its own centre rather than the whole stage sliding.
-    let dx=0,dy=0;
-    for(const [i,a] of actors.entries()){
-      const sway=Math.sin(t+ a.phase)*2.4;
-      const bend=Math.cos(t*2+a.phase)*1.65;
-      const torso=oval(x,y,a.bodyX,a.bodyY,i===2?15:13,24);
-      const head=oval(x,y,a.headX,a.headY,i===1?11:13,17);
-      const shoulders=oval(x,y,a.neckX,87,13,13);
-      const f=Math.max(head,.84*shoulders,.63*torso);
-      dx+=sway*f;
-      dy+=bend*Math.max(head,.35*torso,.55*shoulders)*Math.min(1,(a.foot-y)/19);
+  // A pixel's distance from each actor is constant across the whole
+  // animation. Cache its seven weights once and share the frame phases.
+  const weights=new Float64Array(98*66*7);
+  const phases=Array.from({length:count},(_,frame)=>{
+    const t=frame*tau/count;
+    return {
+      blend:Math.min(1,frame/3,(count-frame)/3),
+      sway:actors.map(a=>Math.sin(t+a.phase)*2.4),
+      bend:actors.map(a=>Math.cos(2*t+a.phase)*1.65),
+      strumX:Math.cos(t*4)*1.3,strumY:Math.sin(t*4)*2.9
+    };
+  });
+  function prepare(){
+    for(let y=62;y<=127;y++)for(let x=38;x<=135;x++){
+      const start=((y-62)*98+x-38)*7;
+      for(let i=0;i<3;i++){
+        const a=actors[i];
+        const torso=oval(x,y,a.bodyX,a.bodyY,i===2?15:13,24);
+        const head=oval(x,y,a.headX,a.headY,i===1?11:13,17);
+        const shoulders=oval(x,y,a.neckX,87,13,13);
+        weights[start+2*i]=Math.max(head,.84*shoulders,.63*torso);
+        weights[start+2*i+1]=Math.max(head,.35*torso,.55*shoulders)*Math.min(1,(a.foot-y)/19);
+      }
+      weights[start+6]=oval(x,y,108,94,10,12);
     }
-    // Move the playing hand and sleeve; the guitar is the same texture.
-    const strum=oval(x,y,108,94,10,12);
-    dy+=Math.sin(t*4)*2.9*strum;
-    dx+=Math.cos(t*4)*1.3*strum;
-    return [Math.round(dx*blend),Math.round(dy*blend)];
+  }
+  prepare();
+  function displacement(x,y,frame){
+    const phase=phases[frame];
+    if(!phase||frame===0||x<38||x>135||y<62||y>127)return [0,0];
+    const k=((y-62)*98+x-38)*7;
+    let dx=0,dy=0;
+    for(let i=0;i<3;i++){
+      dx+=phase.sway[i]*weights[k+i*2];
+      dy+=phase.bend[i]*weights[k+i*2+1];
+    }
+    dx+=phase.strumX*weights[k+6];
+    dy+=phase.strumY*weights[k+6];
+    return [Math.round(dx*phase.blend),Math.round(dy*phase.blend)];
   }
   function renderFrame(atlas,cell,index){
     let frames=cache.get(atlas);

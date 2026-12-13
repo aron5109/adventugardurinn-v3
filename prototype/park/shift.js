@@ -21,6 +21,11 @@ function createStarWalk() {
 }
 
 // Short, unvoiced cues share the park effect bus. No timers survive a reset.
+const activeCues=new Set();
+function stopCues(){
+  for(const tone of activeCues)tone.stop();
+  activeCues.clear();
+}
 function playCue(kind) {
   const audio=effectsContext;
   if(!effectsEnabled.checked||!audio||audio.state!=='running'||document.hidden)return;
@@ -33,7 +38,8 @@ function playCue(kind) {
     gain.gain.linearRampToValueAtTime(.11,start+.008);
     gain.gain.exponentialRampToValueAtTime(.0001,start+.29);
     tone.connect(gain).connect(audio.destination);tone.start(start);tone.stop(start+.31);
-    tone.onended=()=>{tone.disconnect();gain.disconnect();};
+    activeCues.add(tone);
+    tone.onended=()=>{activeCues.delete(tone);tone.disconnect();gain.disconnect();};
   });
 }
 

@@ -16,6 +16,7 @@ for(const dir of ['prototype','tools']){
 }
 for(const file of paths)assert.ok(read(file).slice(0,300).includes('Copyright © 2026 Aron Þór Guðmundsson. All rights reserved.'),file);
 const html=read('demo/gonguprofun.html');
+assert.ok(html.includes(read('LICENSE').trim()),'Detached copy contains the full licence');
 assert.doesNotMatch(html,/(?:src|href)=["'](https?:|\.\.?\/)|url\(\.\.\/assets/);
 assert.ok(html.includes('data:font/woff;base64,'));
 console.log('PASS rights notices in '+paths.length+' source and build files, offline references, package policy');
