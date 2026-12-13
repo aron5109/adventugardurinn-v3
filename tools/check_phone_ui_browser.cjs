@@ -12,7 +12,7 @@ async function fit(page,selector){
     content:el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1,
     bezel:Number.parseFloat(getComputedStyle(el).borderRadius),camera:screen.width,layout:[r.toJSON(),pad.toJSON(),profile.toJSON()],controlOverlap:overlap(r,pad)||overlap(r,profile)};
  });
- assert.ok(v.fits&&v.content&&v.bezel>=25&&v.camera>=45,JSON.stringify(v));
+ assert.ok(v.fits&&v.content&&v.bezel<=3&&v.camera===0,JSON.stringify(v));
  if(selector==='#call-overlay')assert.equal(v.controlOverlap,false,'temporary call screen must not cover touch controls or player profile: '+JSON.stringify(v.layout));
 }
 (async()=>{
@@ -30,7 +30,7 @@ async function fit(page,selector){
    await p.locator('#begin').tap();await p.locator('label[for="'+name+'"]').tap();await p.locator('#confirm').tap();
    const shot=(phase)=>proof&&p.screenshot({path:path.join(proof,phase+'-'+viewport.width+'.png')});
    if(name==='Gully'){
-    await p.evaluate(()=>{Object.assign(player,TOILET_TASK.target);renderIncidentUI();});
+    await p.evaluate(()=>{toiletIncident.reset('gully');Object.assign(player,TOILET_TASK.target);renderIncidentUI();renderTasks();});
     const open=async()=>{
      await p.locator('#tasks-toggle').tap();await p.locator('#incident-action').tap();
      assert.equal(await p.evaluate(()=>document.activeElement.id),'call-raven');
@@ -59,7 +59,7 @@ async function fit(page,selector){
    await overlay.waitFor({state:'hidden'});
    assert.equal(await p.evaluate(()=>flagBriefed()),true);
    assert.deepEqual(errors,[]);
-   console.log('PASS '+viewport.width+'×'+viewport.height+' / '+name+': handset layout, call flow and flag briefing');
+   console.log('PASS '+viewport.width+'×'+viewport.height+' / '+name+': compact portrait and call layout, call flow and flag briefing');
    await p.close();
   }));
  }finally{await b.close();}

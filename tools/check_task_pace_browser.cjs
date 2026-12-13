@@ -9,7 +9,7 @@ const target=process.argv[2]||'demo/gonguprofun.html';
   const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(7000);
-  await p.goto(/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href);
+  await p.goto((/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href)+'?debug=1');
   await p.locator('#begin').tap();await p.locator('#confirm').tap();
   await p.locator('#open-settings').tap();
   const paused=await p.evaluate(()=>clock);

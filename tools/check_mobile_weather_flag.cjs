@@ -9,7 +9,7 @@ const target=process.argv[2]||'demo/gonguprofun.html';
   for(const [name,reducedMotion] of [['Gully','reduce'],['Raven','no-preference']]){
    const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href);
+   await page.goto((/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href)+'?debug=1');
    await page.locator('#begin').tap();await page.locator('label[for="'+name+'"]').tap();await page.locator('#confirm').tap();
    const ambient=await page.evaluate(async()=>{
      const original=ctx.fillRect,points=[];

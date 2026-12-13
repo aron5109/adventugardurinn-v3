@@ -42,7 +42,7 @@ const url=/^https?:/.test(input)?input:pathToFileURL(path.resolve(input)).href;
     assert.deepEqual([eating.wallet,eating.kind,eating.energy],[before.wallet-750,'hotdog',before.energy]);
     await p.waitForFunction(()=>!hotdogShop.eating);
     const after=await state();
-    assert.equal(after.energy,before.energy+25);
+    assert.ok(after.energy>=before.energy+25 && after.energy<before.energy+25.2,'meal grants 25 plus any normal rest ticks');
     assert.ok(after.hunger<before.hunger-40);
    }
    await p.evaluate(()=>{player.energy=characters[player.character].maxEnergy;needs.thirst=5;updateVitals();});

@@ -65,7 +65,9 @@ async function startGully(page) {
   await page.goto(url, { waitUntil: 'load', timeout: 60000 });
   await page.locator('#begin').click();
   await page.locator('#confirm').click();
-  await page.waitForFunction(() => active && images.ground && toiletIncident.phase === 'reported');
+  await page.waitForFunction(() => active && images.ground);
+  await page.evaluate(()=>{vaktStartsAt=clock-taskLeadIn;updateTaskStarts(0);renderTasks();});
+  await page.waitForFunction(()=>toiletIncident.phase==='reported');
   // All event information must remain usable with music disabled.
   await page.locator('#open-settings').click();
   await page.locator('#music-enabled').uncheck();
@@ -174,8 +176,7 @@ async function main() {
       assert.match(await page.locator('#place-list').innerText(), /Útikamarinn/);
       await page.locator('#map-dialog .close').click();
       await frames(page, 2);
-      await page.waitForFunction(()=>document.activeElement?.id==='tasks-toggle');
-      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>document.activeElement?.id==='scene');
       assert.equal((await state(page)).player.x, before.player.x);
     });
 
@@ -311,11 +312,11 @@ async function main() {
       await page.locator('#open-settings').click();
       await page.locator('#restart').click();
       const restarted = await state(page);
-      assert.equal(restarted.phase, 'reported'); assert.equal(restarted.npc, null);
+      assert.equal(restarted.phase, 'inactive'); assert.equal(restarted.npc, null);
       assert.deepEqual([restarted.player.x, restarted.player.y], [826, 716]);
       assert.equal(await page.locator('#phone-dialog').getAttribute('open'), null);
       await frames(page, 24);
-      assert.equal((await state(page)).phase, 'reported');
+      assert.equal((await state(page)).phase, 'inactive');
     });
 
     await check('Switching to Raven leaves no helper mission and preserves walking', async () => {
@@ -357,7 +358,7 @@ async function main() {
   const failed = results.filter(result => result.status === 'FAIL');
   console.log(JSON.stringify({ url, browserVersion, testedAt: new Date().toISOString(),
     limitations: ['Chromium on a computer; touch and phone dimensions are emulated, not physical iOS/Android devices.',
-      'The full first journey and event use normal game time and keyboard input; later reset and touch checks position Gully beside the toilet as test setup.'],
+      'After advancing the initial grace period the journey uses normal game time and keyboard input; later reset and touch checks position Gully beside the toilet as test setup.'],
     passed: results.length - failed.length, failed: failed.length, results }, null, 2));
   if (failed.length) process.exitCode = 1;
 }

@@ -45,7 +45,15 @@ async function sample(p,id,front=false){
     for(let j=0;j<6;j++){
       await new Promise(r=>setTimeout(r,145));
       // Match warm pixels only; falling grey snow cannot manufacture warm motion.
-      const d=ctx.getImageData(l,t,w,h).data, map=[];
+      let d;
+      if(!motionOK&&!fireMotion.checked){
+        // A passing visitor or a snowflake can occlude an otherwise still fire.
+        // Compare the actual tree drawing pass in isolation for this test.
+        const saved=ctx.getImageData(0,0,scene.width,scene.height);
+        ctx.fillStyle='#122039';ctx.fillRect(0,0,scene.width,scene.height);drawObject(o);
+        d=ctx.getImageData(l,t,w,h).data;ctx.putImageData(saved,0,0);
+      }else d=ctx.getImageData(l,t,w,h).data;
+      const map=[];
       for(let i=0;i<d.length;i+=4){
         const [r,g,b]=d.subarray(i,i+3);
         map.push(id===8?r>117&&r>g*1.48&&r>b*1.26:r>145&&g>75&&r>b*1.5&&g>b*1.2);

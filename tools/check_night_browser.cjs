@@ -92,13 +92,13 @@ async function main(){
     const compact=await browser.newPage({...opts,viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     watch(compact); await start(compact,'raven');
     await stageAt(compact,3);
-    await compact.locator('#night-primary').filter({hasText:'Fá kaffi'}).tap();
+    await compact.locator('#night-primary').filter({hasText:'Fá heitt kakó'}).tap();
     assert(await compact.evaluate(()=>needs.thirst)<3);
     await compact.evaluate(()=>updateNightEvents(33));
     await stageAt(compact,14);
     await compact.locator('#night-primary').filter({hasText:'Hífa fánann'}).tap();
     await compact.waitForFunction(()=>nightEvents.flag==='restored',null,{timeout:6500});
-    pass('Raven can drink coffee and hoist the flag using mobile-sized touch');
+    pass('Raven can drink cocoa and hoist the flag using mobile-sized touch');
     assert.deepEqual(errors,[]);
     pass('no uncaught browser errors');
     console.log(checks+'/8 overnight browser checks passed; Chromium '+browser.version());

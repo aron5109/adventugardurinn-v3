@@ -12,7 +12,7 @@ const url=/^(https?|file):/.test(input)?input:pathToFileURL(path.resolve(input))
       const errors=[];p.on('pageerror',e=>errors.push(e.message));
       await p.goto(url);await p.locator('#begin').tap();await p.locator('#confirm').tap();
       const painted=await p.evaluate(()=>{
-        const real=winterRoamers.entities().filter(a=>a.kind==='winter-guest');
+        const real=winterRoamers.entities().filter(a=>a.kind==='winter-guest'&&['guest-a','guest-b'].includes(a.id));
         const roamer=createWinterRoamers({canWalk:()=>true,project:()=>[54,92]});
         function image(e,facing,step,moving=true){
           const c=document.createElement('canvas');c.width=108;c.height=116;

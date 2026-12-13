@@ -13,7 +13,7 @@ const target=process.argv[2]||'demo/gonguprofun.html';
    const sel=s=>page.locator(s);
    const tracked=()=>page.evaluate(()=>trackedTask);
    const mapOpen=()=>sel('#map-dialog').evaluate(el=>el.open);
-   await page.goto(/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href);
+   await page.goto((/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href)+'?debug=1');
    await use(sel('#begin')); if(touch)await use(sel('label[for=Raven]'));await use(sel('#confirm'));
    const initial=touch?'snowman':'toilet';
    await page.evaluate(touch=>{

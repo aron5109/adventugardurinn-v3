@@ -22,7 +22,10 @@ const target=/^https?:/.test(input)?input:pathToFileURL(path.resolve(input)).hre
      const tree=PLACES.find(o=>o.id===1);
      Object.assign(player,{x:tree.x+20,y:tree.y,step:0,moving:false});
      Object.assign(camera,{x:player.x,y:player.y});
-     nightEvents.reset();nightEvents.tick(seconds);renderNightActions();renderTasks();
+     nightEvents.reset();nightEvents.tick(seconds);
+     // Do not introduce an unrelated call in the middle of a fire fixture.
+     if(nightEvents.flag==='down'){nightEvents.hoistFlag();nightEvents.tick(3);}
+     renderNightActions();renderTasks();
      return player.character;
    },seconds);
    assert.equal(await prepare(20),character);
@@ -68,7 +71,7 @@ const target=/^https?:/.test(input)?input:pathToFileURL(path.resolve(input)).hre
      Object.assign(camera,{x:player.x,y:player.y});renderNightActions();
    });
    await stand();await click(p.getByRole('button',{name:'Skila slökkvitækinu · F',exact:true}));
-   assert.deepEqual(await p.evaluate(()=>[hasExtinguisher,extinguisherReturn,activeTasks.has('tree'),trackedTask]),[false,null,false,null]);
+   assert.deepEqual(await p.evaluate(()=>[hasExtinguisher,extinguisherReturn,activeTasks.has('tree'),trackedTask]),[false,null,false,'snowballs']);
    const briefing=await p.evaluate(()=>{
      clock=vaktStartsAt+195;recordTaskStart('test-spacing');
      updateTaskStarts(.05);
@@ -76,11 +79,11 @@ const target=/^https?:/.test(input)?input:pathToFileURL(path.resolve(input)).hre
      for(const key of [...taskQueue.keys()])if(key!=='gryla')taskQueue.delete(key);
      clock=tasksHeldUntil;releaseNextTask();renderTasks();
      const entry=mapObjectives().find(e=>e.id==='gryla');setTrackedTask('gryla');
-     return {queued,notActive,visible:activeTasks.has('gryla'),text:entry.description,movingTarget:entry.point===roamingGryla(),row:document.querySelector('[data-task="gryla"]').textContent};
+     return {queued,notActive,visible:activeTasks.has('gryla'),text:entry.description,toolTarget:entry.point===extinguisherStand,row:document.querySelector('[data-task="gryla"]').textContent};
    });
-   assert.deepEqual([briefing.queued,briefing.notActive,briefing.visible,briefing.movingTarget],[true,true,true,true]);
-   assert.match(briefing.row,/Stöðva Grýlu.*Grýla skelfir gestina. Finndu leið til að stöðva hana./);
-   assert.doesNotMatch(briefing.text+briefing.row,/slökkvitæk/i);
+   assert.deepEqual([briefing.queued,briefing.notActive,briefing.visible,briefing.toolTarget],[true,true,true,true]);
+   assert.match(briefing.row,/Stöðva Grýlu.*Sæktu slökkvitækið/);
+   assert.match(briefing.text,/slökkvitæk/i);
    await stand();await click(p.getByRole('button',{name:'Taka slökkvitæki · F',exact:true}));
    await p.evaluate(()=>{
      const gry=winterRoamers.entities().find(e=>e.id==='gryla');
@@ -98,7 +101,7 @@ const target=/^https?:/.test(input)?input:pathToFileURL(path.resolve(input)).hre
    assert.deepEqual(frozen,{still:true,panic:[0,0]});
    assert.deepEqual(await p.evaluate(()=>[extinguisherReturn,activeTasks.has('gryla'),activeTasks.has('returnTool'),mapObjectives().find(e=>e.id==='returnTool').point===extinguisherStand]),['gryla',false,true,true]);
    assert.equal(await p.evaluate(()=>trackedTask),'returnTool');
-   await stand();await click(p.getByRole('button',{name:'Skila slökkvitækinu · F',exact:true}));
+   await stand();await click(p.getByRole('button',{name:'Skila tækinu og ljúka vakt · F',exact:true}));
    assert.deepEqual(await p.evaluate(()=>[hasExtinguisher,extinguisherReturn,activeTasks.has('returnTool'),!!roamingGryla().frozen]),[false,null,false,true]);
    assert.equal(await p.locator('#game-loss').getAttribute('data-outcome'),'win');
    assert.equal(await p.locator('#game-loss-title').textContent(),'Þú vannst!');

@@ -17,9 +17,9 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
    await p.locator('#confirm').click();
    await p.evaluate(()=>cancelAnimationFrame(animationId));
    const set=(id,val,t=0)=>p.evaluate(([id,val,t])=>{
-    clock+=t;needs[id]=val;updateVitals();
+    clock+=t;reports.present(t);needs[id]=val;updateVitals();reports.present(0);
     const n=document.querySelector('#need-notice'),m=document.querySelector('#'+id);
-    return {at:clock,expiry:needNoticeUntil,hidden:n.hidden,severity:n.dataset.level,text:n.textContent,hud:m.parentElement.dataset.needLevel||'',aria:m.getAttribute('aria-valuetext')};
+    return {at:clock,expiry:reports.expires('need-notice'),hidden:n.hidden,severity:n.dataset.level,text:n.textContent,hud:m.parentElement.dataset.needLevel||'',aria:m.getAttribute('aria-valuetext')};
    },[id,val,t]);
    const baseline=await p.evaluate(()=>walkingPace());
    for(const [id,label,warning,critical,pace] of [

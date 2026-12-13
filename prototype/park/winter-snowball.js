@@ -1,7 +1,7 @@
 // Copyright © 2026 Aron Þór Guðmundsson. All rights reserved. See LICENSE.
 // © 2026 Aron Þór Guðmundsson — sjálfstæð börn, snjóboltar og tímaáhrif.
 const WINTER_SNOWBALL = (() => {
-  const DURATION = 70;
+  const DURATION = 30;
   const PACE = .75;
   const WINDUP = .46;
   const RELEASE_POSE = .29;
@@ -81,7 +81,7 @@ const WINTER_SNOWBALL = (() => {
       for(const [id,until] of slowed)if(until<=clock)slowed.delete(id);
       for(const [id,until] of reactions)if(until<=clock)reactions.delete(id);
       // Never let an invisible projectile hit during a park closure. An
-      // existing penalty still expires after 70 seconds of active game time.
+      // existing penalty still expires after 30 seconds of active game time.
       if(!enabled){
         balls.length=0;flakes.length=0;
         for(const k of kids){k.aim=null;k.readyAt=Infinity;k.nextThrow=Math.max(k.nextThrow,clock+.5);}

@@ -53,18 +53,18 @@ for(const character of ['gully','raven']){
   assert.ok(wasAirborne&&hits.length);
   assert.equal(hits[0].t,person);
   assert.equal(hits[0].first,true);
-  assert.equal(DURATION,70);assert.equal(PACE,.75);
-  assert.ok(Math.abs(hits[0].remaining-70)<1e-9);
+  assert.equal(DURATION,30);assert.equal(PACE,.75);
+  assert.ok(Math.abs(hits[0].remaining-30)<1e-9);
   assert.equal(m.pace(person),.75);
   run(m,8,options);
   assert.ok(hits.some(h=>!h.first));
   assert.equal(hits.filter(h=>h.first).length,1);
-  assert.ok(Math.abs(m.remaining(person)-62)<1e-8);
-  run(m,61.9,{enabled:false});
+  assert.ok(Math.abs(m.remaining(person)-22)<1e-8);
+  run(m,21.9,{enabled:false});
   assert.equal(m.pace(person),.75);
   run(m,.12,{enabled:false});
   assert.equal(m.pace(person),1);
-  pass(character+' slows exactly 25% for 70 active seconds with no stacking or extension');
+  pass(character+' slows exactly 25% for 30 active seconds with no stacking or extension');
 }
 {
   const m=create(), player={id:'player',x:877,y:1038}, npc={id:'mayor',x:883,y:1045};

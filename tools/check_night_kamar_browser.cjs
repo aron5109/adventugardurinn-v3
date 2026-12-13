@@ -30,6 +30,7 @@ async function start(page,character){
   // same naturally walkable doorway is covered by check_incident.cjs.
   await page.evaluate(()=>{
     if(!canWalk(NIGHT_KAMAR.door.x,NIGHT_KAMAR.door.y)) throw new Error('Door is blocked');
+    toiletIncident.reset(player.character);renderIncidentUI();renderTasks();
     Object.assign(player,NIGHT_KAMAR.door);camera.x=player.x;camera.y=player.y;
   });
   await page.locator('#night-primary').waitFor({state:'visible'});
@@ -51,7 +52,7 @@ async function main(){
     const opts={ignoreHTTPSErrors:process.env.PLAYWRIGHT_IGNORE_HTTPS_ERRORS==='1'};
     const desktop=await browser.newPage({...opts,viewport:{width:1280,height:720}});
     await start(desktop,'gully');
-    assert.match(await desktop.locator('#night-primary').innerText(),/Fara inn í kamar/);
+    assert.match(await desktop.locator('[data-action=kamar]').innerText(),/Fara inn í kamar/);
     await desktop.keyboard.press('k');
     await inRoom(desktop);
     assert.equal(await desktop.evaluate(()=>toiletIncident.phase),'reported');

@@ -10,7 +10,7 @@ const url=/^(file|https?):/.test(input)?input:pathToFileURL(path.resolve(input))
     for(const reducedMotion of ['no-preference','reduce']){
       const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion});
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
-      await page.goto(url);await page.locator('#begin').tap();await page.locator('#confirm').tap();
+      await page.goto((url)+'?debug=1');await page.locator('#begin').tap();await page.locator('#confirm').tap();
       await page.locator('#open-settings').tap();await page.locator('#test-storm').tap();
       assert.equal(await page.locator('#storm-remaining').textContent(),'1:00');
       assert.match(await page.locator('#deer-task').textContent(),/Elding.*staður 13/);
@@ -41,7 +41,7 @@ const url=/^(file|https?):/.test(input)?input:pathToFileURL(path.resolve(input))
       await page.locator('#tasks-toggle').tap();
       const layout=await page.evaluate(()=>{
         const rect=i=>document.querySelector(i).getBoundingClientRect();
-        return {below:rect('#deer-task').y>=rect('#storm-banner').bottom-1,usable:!document.querySelector('#deer-task').hidden};
+        return {below:rect('#deer-task').y>=rect('#task-list').top&&rect('#storm-banner').height===0,usable:!document.querySelector('#deer-task').hidden};
       });
       assert.deepEqual(layout,{below:true,usable:true});
       await page.locator('#tasks-toggle').tap();

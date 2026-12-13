@@ -46,7 +46,7 @@ async function main() {
     const page = await browser.newPage({ viewport: viewports[0] });
     page.setDefaultTimeout(8000);
     page.on('pageerror', error => runtimeErrors.push(error.message));
-    await page.goto(url, { waitUntil: 'load' });
+    await page.goto((url)+'?debug=1', { waitUntil: 'load' });
     await page.locator('#begin').click();
     const startedAt = Date.now();
     await page.locator('#confirm').click();
@@ -84,12 +84,12 @@ async function main() {
       };
     });
 
-    await check('First automatic bubble appears after three seconds of actual play', async () => {
-      await page.waitForFunction(() => speech && clock < speechUntil, undefined, { timeout: 10000 });
+    await check('First automatic bubble appears after the opening hint of actual play', async () => {
+      await page.waitForFunction(() => speech && clock < speechUntil, undefined, { timeout: 18000 });
       const elapsed = Date.now() - startedAt;
       const state = await page.evaluate(() => ({ clock, speech, idle: dialogue.gully.idle }));
       assert.ok(elapsed >= 2500, `Appeared after only ${elapsed} ms`);
-      assert.ok(state.clock >= 3 && state.clock < 5, `Unexpected game clock ${state.clock}`);
+      assert.ok(state.clock >= 9 && state.clock < 10.5, `Unexpected game clock ${state.clock}`);
       assert.ok(state.idle.includes(state.speech));
       return `${elapsed} ms wall time; game clock ${state.clock.toFixed(2)} s`;
     });
@@ -118,7 +118,7 @@ async function main() {
 
       await check(`${character}: visible duration, automatic gap, last-five exclusion and idle-only selection`, async () => {
         const samples = await page.evaluate(() => {
-          const records = [];
+          const records = [];reports.reset();
           resetSpeech();
           for (let i = 0; i < 200; i++) {
             const previous = recentSpeech.slice();

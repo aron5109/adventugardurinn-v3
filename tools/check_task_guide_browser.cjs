@@ -47,8 +47,8 @@ const input=process.argv[2]||'demo/gonguprofun.html';
    });
    assert.equal(await p.evaluate(()=>taskGuide()),null,'hide the arrow at the interaction point');
    await p.getByRole('button',{name:'Hífa fánann · F'}).tap();
-   await p.waitForFunction(()=>nightEvents.flag==='restored'&&taskGuide()===null);
-   assert.match(await p.locator('#task-guide-status').textContent(),/lokið/);
+   await p.waitForFunction(()=>nightEvents.flag==='restored'&&trackedTask==='tree');
+   assert.match(await p.locator('#task-guide-status').textContent(),/Jólatréð/);
    const samples=await p.evaluate(()=>{
     cancelAnimationFrame(animationId);
     startSnowman();snowmanPhase='carried';renderTasks();setTrackedTask('snowman');

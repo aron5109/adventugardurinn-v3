@@ -7,7 +7,7 @@ const target=process.argv[2]||'demo/gonguprofun.html';
  const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:undefined);
  try{
   const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  await p.goto(/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href);
+  await p.goto((/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href)+'?debug=1');
   await p.locator('#begin').tap();await p.locator('label[for=Raven]').tap();await p.locator('#confirm').tap();
   const far=await p.evaluate(()=>{
    const started=vaktStartsAt;vaktStartsAt=clock-600;updateStorm(.05);vaktStartsAt=started;

@@ -28,6 +28,7 @@ async function main(){
       // Scope positioning to the outdoor snowball mechanic. Plays on real RAF
       // after setup; no timer or projectile injection in the hit test.
       const initial=await page.evaluate(()=>{
+        snowballQuest.report();renderTasks();
         const x=877,y=1038;
         if(!canWalk(x,y))throw Error('Snowball test destination is not walkable');
         Object.assign(player,{x,y});Object.assign(camera,{x,y});
@@ -56,9 +57,9 @@ async function main(){
         t:winterSnowball.remaining(player),label:$('#snowball-effect').textContent
       }));
       assert.equal(effect.pace,.75);
-      assert.ok(effect.t>=69&&effect.t<=70,'Unexpected duration at first visible collision: '+effect.t);
+      assert.ok(effect.t>=29&&effect.t<=30,'Unexpected duration at first visible collision: '+effect.t);
       assert.match(effect.label,/−25%/);
-      pass(character+': visible real hit, pace multiplied by 0.75, and countdown starts at 70');
+      pass(character+': visible real hit, pace multiplied by 0.75, and countdown starts at 30');
       if(screenshots)await page.screenshot({path:path.join(screenshots,character+'-hit.png')});
       // With a modal open simulation time stops even though RAF still draws.
       await page.locator('#open-settings').click();

@@ -9,7 +9,7 @@ const input=process.argv[2]||'demo/gonguprofun.html';
   for(const touch of [false,true]){
    const p=await b.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:850},hasTouch:touch,isMobile:touch,reducedMotion:touch?'reduce':'no-preference'});
    const use=x=>touch?x.tap():x.click(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(7000);
-   await p.goto(/^https?:/.test(input)?input:pathToFileURL(path.resolve(input)).href);
+   await p.goto((/^https?:/.test(input)?input:pathToFileURL(path.resolve(input)).href)+'?debug=1');
    await use(p.locator('#begin'));if(touch)await use(p.locator('label[for=Raven]'));await use(p.locator('#confirm'));
    await p.waitForFunction(()=>parkEffects.get('lightning').buffer&&parkEffects.get('mayor-ring').buffer&&parkEffects.get('tree-fire').buffer&&effectsContext.state==='running');
    await use(p.locator('#open-settings'));await use(p.locator('#test-storm'));

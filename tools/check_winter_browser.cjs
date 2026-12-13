@@ -24,7 +24,7 @@ async function main(){
   try{
     const phone=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     phone.on('pageerror',e=>errors.push(e.message));
-    await phone.goto(url,{waitUntil:'load'});await phone.locator('#begin').click();await phone.locator('#confirm').click();
+    await phone.goto((url)+'?debug=1',{waitUntil:'load'});await phone.locator('#begin').click();await phone.locator('#confirm').click();
     await phone.waitForFunction(()=>active&&winterRoamers.entities().some(e=>e.id==='raven'));
     assert.equal(await phone.evaluate(()=>winterRoamers.entities().filter(e=>e.id==='raven').length),1);
     pass('Gully spawns exactly one idle Raven in the middle of the park');
@@ -39,8 +39,9 @@ async function main(){
     await phone.locator('#settings .close').click();
     await phone.evaluate(()=>{updateStorm(winterStorm.remaining-.08);});
     await phone.locator('#storm-banner').waitFor({state:'hidden'});
-    assert.match(await phone.locator('#night-alert').innerText(),/opinn aftur/);
+    await phone.locator('#night-alert').filter({hasText:'opinn aftur'}).waitFor({state:'visible',timeout:9000});
     pass('mobile settings start a one-minute storm, pause it, and reopen');
+    await phone.evaluate(()=>{toiletIncident.reset(player.character);renderIncidentUI();renderTasks();});
     await jump(phone,[1437,1468]);await phone.keyboard.press('e');
     await phone.locator('#phone-dialog').waitFor();await phone.locator('#call-raven').click();
     await phone.locator('#call-overlay').waitFor();
@@ -62,7 +63,7 @@ async function main(){
     pass('Gully call work finishes and sends Raven off with the trailer');
     const desktop=await browser.newPage({viewport:{width:1280,height:720}});
     desktop.on('pageerror',e=>errors.push(e.message));
-    await desktop.goto(url,{waitUntil:'load'});await desktop.locator('#begin').click();
+    await desktop.goto((url)+'?debug=1',{waitUntil:'load'});await desktop.locator('#begin').click();
     await desktop.locator('label[for=Raven]').click();await desktop.locator('#confirm').click();
     await desktop.waitForFunction(()=>active&&player.character==='raven');
     const park=await desktop.evaluate(()=>Object.values(WINTER_TRAILER.config.park));

@@ -18,7 +18,7 @@ const url=/^(file|https?):/.test(input)?input:pathToFileURL(path.resolve(input))
         try{
           drawSprite=(k)=>captured.push(k);
           for(const character of ['gully','raven'])
-            for(const step of [0,3.2,6.4,9.6+.001])
+            for(const step of [0,6.3,12.6,18.9+.001])
               drawPerson({...player,character,step,moving:true,facing:'right'});
         }finally{drawSprite=saved;}
         return {captured,reduced:!motionOK};

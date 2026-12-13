@@ -105,6 +105,7 @@ function createHotdogShop({ canWalk, rotation = 170 * Math.PI / 180 }) {
     if (distance) receipt = '';
     return distance;
   }
+  function earnStarBonus(){wallet+=750;}
   function spend(amount) {
     if (!Number.isSafeInteger(amount) || amount<=0 || amount>wallet) return false;
     wallet -= amount;
@@ -145,6 +146,6 @@ function createHotdogShop({ canWalk, rotation = 170 * Math.PI / 180 }) {
     get consumingKind() { return pendingItem?.kind||null; },
     get receipt() { return receipt; }, get position() { return position; },
     returnPoint, reset, nearDoor, enter, checkEntrance, canStand,
-    nearCounter, nearExit, exit, move, spend, quote, purchase, update
+    nearCounter, nearExit, exit, move, spend, earnStarBonus, quote, purchase, update
   };
 }

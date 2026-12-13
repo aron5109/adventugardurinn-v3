@@ -11,7 +11,7 @@ const context = vm.createContext({});
 for(const file of ['world.js','camera.js','hotdog.js','incident.js','night-kamar.js']){
   vm.runInContext(load(file),context,{filename:file});
 }
-const worldGeometry = load('gardur.js').match(/function inside\(x,y,polygon\) \{[\s\S]*?\n\}(?=\s*function canWalk)/)?.[0];
+const worldGeometry = load('gardur.js').match(/function inside\(x,y,polygon\) \{[\s\S]*?\n\}(?=\s*let winterDeer)/)?.[0];
 assert.ok(worldGeometry, 'existing polygon function not found');
 vm.runInContext(worldGeometry,context);
 const run = code=>vm.runInContext(code,context);

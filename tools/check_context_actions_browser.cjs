@@ -15,7 +15,7 @@ try{
   const stage=which=>p.evaluate(which=>{
    const point=which==='tool'?extinguisherStand:PLACES.find(x=>x.id===3);
    Object.assign(player,{x:point.x,y:point.y});Object.assign(camera,{x:point.x,y:point.y});
-   renderNightActions();positionNightActions();draw();
+   renderNightActions();draw();
   },which);
   await stage('tool');
   await p.getByRole('button',{name:'Taka slökkvitæki · F',exact:true}).waitFor();
@@ -27,14 +27,14 @@ try{
   });
   let b=await bounds();
   assert.ok(Math.abs(b.x-width/2)<=2);
-  assert.ok(b.top>=55&&b.bottom<=b.feet-18&&b.bottom>=height*.35,'buttons sit in the central band above the character');
+  assert.ok(b.top>=b.feet+15&&b.bottom<=height-4,'buttons stay at the lower edge, clear of the player');
   assert.ok(b.btn.every(o=>o.height>=48&&o.font>=16));
   await action(p.getByRole('button',{name:'Taka slökkvitæki · F',exact:true}));
   await stage('kiosk');await p.getByRole('button',{name:'Fá sykurpúða · 750 kr.',exact:true}).waitFor();
   b=await bounds();
   assert.equal(b.btn.length,2,'both choices fit together');
   assert.ok(b.btn.every(o=>o.height>=48&&o.font>=16));
-  assert.ok(Math.abs(b.x-width/2)<=2&&b.bottom<=b.feet-18);
+  assert.ok(Math.abs(b.x-width/2)<=2&&b.top>=b.feet+15);
   if(process.env.ACTION_SCREENSHOT&&!touch)await p.screenshot({path:process.env.ACTION_SCREENSHOT});
   await p.close();
   console.log('PASS centered and legible context actions at '+width+'×'+height);

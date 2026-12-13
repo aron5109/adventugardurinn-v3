@@ -23,6 +23,7 @@ async function open(browser,character,viewport){
   await page.waitForFunction(key=>active&&player.character===key,character);
   await page.evaluate(character=>{
     // Position the character to exercise the actual E interaction and natural RAF playback.
+    toiletIncident.reset(character);renderIncidentUI();renderTasks();
     const park=WINTER_TRAILER.config.park;
     const pos=character==='raven'?{x:park.x+19,y:park.y+5}:TOILET_TASK.target;
     if(!canWalk(pos.x,pos.y))throw Error('Invalid test placement');

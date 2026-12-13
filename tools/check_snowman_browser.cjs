@@ -11,7 +11,7 @@ try{
   const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:850},isMobile:touch,hasTouch:touch,reducedMotion:touch?'reduce':'no-preference'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const act=(locator)=>touch?locator.tap():locator.click();
-  await page.goto(/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href);
+  await page.goto((/^https?:/.test(target)?target:pathToFileURL(path.resolve(target)).href)+'?debug=1');
   await act(page.locator('#begin'));
   if(character==='raven')await act(page.locator('label[for=Raven]'));
   await act(page.locator('#confirm'));

@@ -12,16 +12,16 @@ const url=/^(file|https?):/.test(input)?input:pathToFileURL(path.resolve(input))
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(url);await page.locator('#begin').tap();await page.locator('label[for="'+character+'"]').tap();await page.locator('#confirm').tap();
    await page.evaluate(()=>{
-     vaktStartsAt=clock-12.1;tasksHeldUntil=clock; // Isolate this quest; global pacing has its own test.
+     snowballQuest.report();renderTasks(); // Isolate this quest; global pacing has its own test.
      window.snowSpeech=[];const original=ctx.fillText;
      ctx.fillText=function(text,...rest){if(text==='Ha ha ha!'||text==='GLÚPS!')window.snowSpeech.push(text);return original.call(this,text,...rest);};
    });
    await page.waitForFunction(()=>snowballQuest.phase==='leader');
-   assert.ok(await page.evaluate(()=>winterRoamers.entities().filter(e=>e.kind==='winter-guest').length===2));
+   assert.ok(await page.evaluate(()=>winterRoamers.entities().filter(e=>e.kind==='winter-guest').length===9));
    await page.waitForFunction(()=>winterSnowball.balls.some(b=>winterRoamers.entities().filter(e=>e.kind==='winter-guest').some(guest=>Math.hypot(b.toX-guest.x,b.toY-guest.y)<8)),{},{timeout:14000});
    await page.locator('#tasks-toggle').tap();
    assert.ok(await page.locator('[data-task=snowballs]').isVisible());
-   await page.locator('[data-task=snowballs] button').tap();
+   await page.locator('[data-task=snowballs] [data-task-map]').tap();
    assert.ok(await page.locator('#map-dialog').isVisible());
    await page.locator('#map-dialog .close').tap();
    // Set up contact positions; the cat runs its actual route, with no teleport or time jump.

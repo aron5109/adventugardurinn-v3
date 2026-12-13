@@ -10,7 +10,7 @@ const url=/^(file|https?):/.test(input)?input:pathToFileURL(path.resolve(input))
     for(const [character,reducedMotion] of [['gully','no-preference'],['raven','reduce']]){
       const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion});
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
-      await page.goto(url);await page.locator('#begin').tap();
+      await page.goto((url)+'?debug=1');await page.locator('#begin').tap();
       await page.locator(character==='gully'?'label[for=Gully]':'label[for=Raven]').tap();
       await page.locator('#confirm').tap();
       await page.locator('#open-settings').tap();await page.locator('#test-bear').tap();

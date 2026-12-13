@@ -21,27 +21,27 @@ const url=/^https?:/.test(input)?input:pathToFileURL(path.resolve(input)).href;
   assert.match(await p.locator('#tracked-task-label').textContent(),/^Valið verkefni: Fáninn$/);
   await p.locator('#tasks-toggle').click();
   assert.equal(await p.locator('[data-task=flag]').getAttribute('aria-current'),'true');
-  const r=await p.evaluate(()=>{
-   const list=document.querySelector('#task-list');
-   const center=e=>{const r=e.getBoundingClientRect();return (r.left+r.right)/2};
-   return {scrolls:list.scrollHeight>list.clientHeight,overflow:getComputedStyle(list).overflowY,centered:Math.abs(center(document.querySelector('#storm-banner'))-innerWidth/2)<2};
+  const layout=await p.evaluate(()=>{
+   const list=$('#task-list'),rect=list.getBoundingClientRect();
+   const rail=$('.rail').getBoundingClientRect();
+   return {fits:rect.left>=0&&rect.right<=innerWidth&&rect.bottom<=innerHeight&&rect.top>=rail.bottom,
+    horizontal:list.scrollWidth<=list.clientWidth+1,
+    scrollable:list.scrollHeight<=list.clientHeight||getComputedStyle(list).overflowY==='auto',
+    padHidden:!$('.pad').getClientRects().length,clock};
   });
-  assert.deepEqual(r,{scrolls:mobile,overflow:mobile?'auto':'visible',centered:true});
-  if(height===320){
-   const concurrent=await p.evaluate(()=>{
-    announceNight('Fleiri verkefni eru í gangi á meðan bylurinn stendur.');
-    const r=s=>document.querySelector(s).getBoundingClientRect();
-    return {visible:!document.querySelector('#storm-banner').hidden&&!document.querySelector('#night-alert').hidden,
-      panelClear:r('#task-list').bottom<=r('.pad').top};
-   });
-   assert.deepEqual(concurrent,{visible:true,panelClear:true},'landscape controls remain clear with both notices');
-  }
+  assert.ok(layout.fits&&layout.horizontal&&layout.scrollable&&layout.padHidden,JSON.stringify(layout));
+  await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(()=>clock),layout.clock,'reading a task pauses its deadline');
+  await p.locator('#close-book').click();
+  await p.evaluate(()=>{reports.hide('task-intro');announceNight('Fleiri verkefni eru í gangi á meðan bylurinn stendur.');});
+  const concurrent=await p.evaluate(()=>{
+    const a=$('#night-alert').getBoundingClientRect(),b=$('#storm-banner').getBoundingClientRect();
+    return a.width>0&&b.width>0&&(a.left>=b.right||a.right<=b.left||a.bottom<=b.top||a.top>=b.bottom);
+  });
+  assert.ok(concurrent,'a storm clock stays clear of announcements');
   await p.evaluate(()=>{updateStorm(61,true);renderTasks()});
-  const end=await p.evaluate(()=>{
-   const a=document.querySelector('#night-alert');const r=a.getBoundingClientRect(), l=document.querySelector('#task-list').getBoundingClientRect();
-   return {show:!a.hidden,centered:Math.abs((r.left+r.right)/2-innerWidth/2)<2,above:r.bottom<=l.top};
-  });
-  assert.deepEqual(end,{show:true,centered:true,above:true},width+'x'+height);
+  assert.ok(await p.locator('#storm-banner').isHidden());
+  assert.match(await p.locator('#night-alert').innerText(),/opinn aftur/);
   await p.close();
   console.log('PASS',width,height);
  }

@@ -150,3 +150,51 @@ input:checked+.frame .marker:after{content:"";width:11px;height:6px;border:solid
   .go { padding: .35rem 1.4rem; min-height: 40px; }
   .back { margin-top: 5px; }
 }
+/* Match the park's enamel trim and keep the complete picker in view. */
+#character-screen{--gold:#ffda85;--ivory:#fff3d1;--ui:var(--body);padding-block:clamp(10px,3svh,32px);background:#081632}
+#heading,#picker .name,#picker .go{font-family:var(--display);font-weight:normal;letter-spacing:0}
+#heading{font-size:clamp(24px,4.5vw,54px)}
+#picker{width:min(100%,960px)}
+#picker .face{background:#102544;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 4px #517195}
+#picker .frame{--rim:#648cac}
+#picker input:checked+.frame{--rim:var(--gold)}
+#picker input:checked+.frame .face{background:#18395a;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 4px #c7965c}
+#picker .choice:has(input:focus-visible){outline:none}
+#picker input:focus-visible+.frame{outline:none}
+#picker input:focus-visible+.frame .marker{outline:2px solid white;outline-offset:3px}
+#picker .bar i:not(.on){background:#071934}
+#picker .ability{border-color:#456888;color:#ebf6ff}
+#picker .marker{border-color:#7fa4bb}
+#picker .back{font-size:14px;min-height:36px;background:#122949;margin-top:10px}
+#begin,#title-sound{box-shadow:none}
+#begin:focus-visible{outline:2px dashed #fff7ce;outline-offset:3px}
+@media(min-width:821px){
+  .sprite{height:clamp(140px,30svh,256px)}
+  .title-band{margin-bottom:clamp(8px,3svh,25px)}
+  .action{margin-top:clamp(10px,3svh,25px);gap:10px}
+}
+@media(max-width:820px){.title-band{margin-bottom:14px}.sprig{width:24px}.name{font-size:22px}}
+@media(max-width:480px){
+  #heading{font-size:clamp(19px,5.8vw,27px)}
+  #picker .sprite{height:clamp(96px,23svh,200px)}
+  .title-band{gap:5px}
+  #picker .marker{width:15px;height:15px}
+  #picker .ability{font-size:13px}
+  .face{padding:12px 9px}
+  .row{gap:4px;font-size:12px}
+  #picker .name{font-size:20px}
+  #picker .go{font-size:23px}
+}
+@media(max-height:620px) and (max-width:480px){
+  #picker .sprite{height:16svh}.title-band{margin-bottom:8px}
+  #picker .ability{font-size:12px;padding-top:7px}
+  #picker .back{margin-top:8px}.action{margin-top:12px}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #character-screen{padding:6px 12px}.ability{font-size:12px;line-height:1.2}
+  #heading{font-size:21px}.name{font-size:18px}.row{font-size:12px}
+  #picker .sprite{height:clamp(68px,22svh,94px)}
+  .action{display:inline-flex;vertical-align:middle;margin-right:10px}
+  #picker .back{vertical-align:middle;margin-top:8px}
+  .hint{display:none}
+}

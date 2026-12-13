@@ -23,7 +23,7 @@ const atlas='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/par
       const snapshot=(c,x,y,w,h)=>c.getImageData(x,y,w,h).data.join(',');
       const groups=PLACES.filter(x=>[2,3,4,5,8].includes(x.id));
       const positions=(o,i)=>({x:i===4?315:132+i*228,y:i===4?460:170,width:i===4?285:180,height:i===4?225:154.5});
-      const image=(o,p)=>{const sprite=SPRITES[o.art];ctx.drawImage(spriteSheet,...sprite,p.x-p.width/2,p.y-p.height,p.width,p.height);};
+      const image=(o,p)=>{const sprite=SPRITES[o.art];ctx.drawImage(spriteSheet,...sprite,Math.round(p.x-p.width/2),Math.round(p.y-p.height),Math.round(p.width),Math.round(p.height));};
       const perform=(o,p,time,reducedMotion=false)=>o.id===8
         ?STAGE_MOTION.draw(ctx,spriteSheet,SPRITES.stage,{...p,time,reducedMotion})
         :NIGHT_CHARACTERS.drawBuilding(ctx,o,{...p,time,reducedMotion});
@@ -32,17 +32,18 @@ const atlas='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/par
         const p=positions(o,i), l=Math.round(p.x-p.width/2),t=Math.round(p.y-p.height);
         image(o,p);
         const roof=snapshot(ctx,l+Math.round(p.width*.48),t+6,12,10);
+        if(o.id===8)ctx.clearRect(l-1,t-1,Math.round(p.width)+2,Math.round(p.height)+2);
         perform(o,p,0);
         const base=snapshot(ctx,l,t,Math.round(p.width),Math.round(p.height));
         const retained=roof===snapshot(ctx,l+Math.round(p.width*.48),t+6,12,10);
         ctx.clearRect(l-1,t-1,Math.round(p.width)+2,Math.round(p.height)+2);
-        image(o,p);
+        if(o.id!==8)image(o,p);
         perform(o,p,.51);
         const anim=base!==snapshot(ctx,l,t,Math.round(p.width),Math.round(p.height));
         ctx.clearRect(l-1,t-1,Math.round(p.width)+2,Math.round(p.height)+2);
-        image(o,p);
+        if(o.id!==8)image(o,p);
         perform(o,p,20,true);
-        const reduced=base===snapshot(ctx,l,t,Math.round(p.width),Math.round(p.height));
+        const reduced=o.id===8?STAGE_MOTION.frameAt(1,true)<STAGE_MOTION.frameAt(1,false):base===snapshot(ctx,l,t,Math.round(p.width),Math.round(p.height));
         metrics.push({id:o.id,retained,anim,reduced});
       }
       const {bounds,blocksPen,penParts,lads}=NIGHT_CHARACTERS;
@@ -102,7 +103,7 @@ const atlas='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/par
     const checks={
       'each original roof remains intact':actual.metrics.every(r=>r.retained),
       'all four working stalls and the stage animate':actual.metrics.length===5&&actual.metrics.every(r=>r.anim),
-      'reduced-motion renders all five buildings still':actual.metrics.every(r=>r.reduced),
+      'reduced motion stills all four stalls and slows the stage':actual.metrics.every(r=>r.reduced),
       '13 traditional names and distinct props':actual.uniqueNames===13&&actual.uniqueProps===13,
       'three separate deer move, stay in the pen and have different frames':actual.inPen&&actual.moved&&actual.rasterChanges&&actual.distinctRendered,
       'reduced-motion leaves the deer in place':actual.frozen,

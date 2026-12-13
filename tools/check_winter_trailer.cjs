@@ -23,7 +23,7 @@ function extract(name) {
 const sandbox=vm.createContext({});
 const {trailer,canWalk,toilet}=vm.runInContext(
   ['world','camera','hotdog','night-characters','incident','winter-trailer'].map(read).join('\n')
-  +'\nconst blocked=PLACES.filter(place=>place.foot);\n'+extract('inside')+'\n'+extract('canWalk')
+  +'\nlet winterDeer=null;const blocked=PLACES.filter(place=>place.foot);\n'+extract('inside')+'\n'+extract('canWalk')
   +'\n({trailer:WINTER_TRAILER,canWalk,toilet:createToiletIncident({canWalk})});',sandbox);
 const result=[];
 function check(name,fn){fn();result.push(name);console.log('PASS '+name);}
