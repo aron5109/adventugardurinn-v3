@@ -4,29 +4,10 @@
 
 // Exercise the real shop controller against the real park collision map.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const root = path.resolve(__dirname, '..');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const park = read('prototype/park/gardur.js');
-function extractFunction(name) {
-  const start = park.indexOf('function ' + name + '(');
-  assert.ok(start !== -1, `Park function ${name} must be found`);
-  const body = park.indexOf('{', start);
-  let depth = 1;
-  for (let end = body + 1; end < park.length; end++) {
-    if (park[end] === '{') depth++;
-    else if (park[end] === '}') depth--;
-    if (depth === 0) return park.slice(start, end + 1);
-  }
-  assert.fail(`Park function ${name} has no closing brace`);
-}
-// The deer incident is idle in these independent park route checks.
-const context = vm.createContext({ winterDeer: null });
-vm.runInContext(read('prototype/park/world.js') + '\n' + read('prototype/park/camera.js') + '\n'
-  + read('prototype/park/hotdog.js') + '\n' + read('prototype/park/night-characters.js') + '\nconst blocked = PLACES.filter(place => place.foot);\n'
-  + ['inside', 'createWalkGrid', 'canWalk'].map(extractFunction).join('\n')+'\nconst walkGrid=createWalkGrid();', context);
+const park = require('./park-geometry.cjs');
+const context = vm.createContext({});
+vm.runInContext(park, context);
 const { createHotdogShop, config, canWalk, spawn, rotation } = vm.runInContext(
   '({ createHotdogShop, config: HOTDOG_SHOP, canWalk, spawn: WORLD.spawn, rotation: rotationRadians })', context);
 const shop = createHotdogShop({ canWalk, rotation });

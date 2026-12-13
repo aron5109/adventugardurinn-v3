@@ -7,23 +7,10 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,'prototype','park',file+'.js'),'utf8');
-const game=read('gardur');
-function extract(name) {
-  const start=game.indexOf('function '+name+'(');
-  assert.notEqual(start,-1);
-  let depth=1, cursor=game.indexOf('{',start)+1;
-  while(depth>0&&cursor<game.length){
-    if(game[cursor]==='{')depth++;
-    else if(game[cursor]==='}')depth--;
-    cursor++;
-  }
-  assert.equal(depth,0);
-  return game.slice(start,cursor);
-}
+const park=require('./park-geometry.cjs');
 const sandbox=vm.createContext({});
 const {trailer,canWalk,toilet}=vm.runInContext(
-  ['world','camera','hotdog','night-characters','incident','winter-trailer'].map(read).join('\n')
-  +'\nlet winterDeer=null;const blocked=PLACES.filter(place=>place.foot);\n'+extract('inside')+'\n'+extract('createWalkGrid')+'\nconst walkGrid=createWalkGrid();\n'+extract('canWalk')
+  [park,read('incident'),read('winter-trailer')].join('\n')
   +'\n({trailer:WINTER_TRAILER,canWalk,toilet:createToiletIncident({canWalk})});',sandbox);
 const result=[];
 function check(name,fn){fn();result.push(name);console.log('PASS '+name);}

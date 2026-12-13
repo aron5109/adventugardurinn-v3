@@ -2,9 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=name=>fs.readFileSync(path.resolve(__dirname,'../prototype/park',name+'.js'),'utf8');
-const main=src('gardur');
-const collision=main.match(/function inside\(x,y,polygon\) \{[\s\S]*?\n\}\nlet winterDeer=null;\nfunction canWalk\(x,y\) \{[\s\S]*?\n\}/);
-assert.ok(collision,'load the actual production walk collision functions');
+const park=require('./park-geometry.cjs');
 // Canvas test double identifies prepared sprites by their pixel commands.
 const env={document:{createElement(){
   const pixels=[];
@@ -12,8 +10,7 @@ const env={document:{createElement(){
 }}};
 env.window=env;
 vm.createContext(env);
-vm.runInContext([src('world'),src('camera'),src('hotdog'),src('night-characters'),
-  'const blocked = PLACES.filter(place=>place.foot);',collision[0],src('winter-cat-art'),src('winter-mayor-art'),src('winter-roamers'),
+vm.runInContext([park,src('winter-cat-art'),src('winter-mayor-art'),src('winter-roamers'),
   'Object.assign(globalThis,{createWinterRoamers, canWalk});'].join('\n'),env);
 const ravenRender=[];
 const game=env.createWinterRoamers({canWalk:env.canWalk,project:(x,y)=>[x,y],
