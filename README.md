@@ -1,1 +1,0 @@
-# adventugardurinn-v3
