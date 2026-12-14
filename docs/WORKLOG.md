@@ -1,5 +1,7 @@
 # Vinnuskrá v3
 
+- 14. desember 2026 · Sjálfstæða skráin `demo/gonguprofun.html` geymir sameinaða leikinn með grafík og leikvirkni úr Gemini og leiðsögn, stýringu og stjörnum úr V3. Frumskrárnar í `prototype/` eru enn eldri útgáfan á þessari grein. Endurbygging úr þeim myndi því skrifa yfir sameininguna. Stöðvaði prófanir að beiðni eiganda.
+
 - 14. desember 2026 · Bar saman V3 við f9b8318. Flutti 93 myndir úr assets/park með óbreyttum Git-auðkennum og uppfærði réttindaskrá og gátsummur. Snjóvaktarprufan helst óbreytt.
 
 - 13. desember 2026 · Skoðaði upphafsútgáfu og setti leikjahandbók og réttindaskilmála í fyrstu breytingu.
