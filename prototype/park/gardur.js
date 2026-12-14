@@ -153,10 +153,7 @@ music.addEventListener('error', () => {
   status.hidden = false;
 });
 const motionOK = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fireMotion = $('#fire-motion');
-fireMotion.checked = motionOK;
-const deerMotion = $('#deer-motion');
-deerMotion.checked = motionOK;
+// Fire and reindeer motion are always enabled; other reduced-motion preferences remain respected.
 function loadImage(url) {
   return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error(url));im.src=url;});
 }
@@ -383,7 +380,7 @@ function updateLightningCam(dt){
   }
 }
 function strikeDeerGate(){
-  if(winterDeer.start(clock,!deerMotion.checked)){
+  if(winterDeer.start(clock,false)){
     playParkEffect('lightning');
     announceNight('Elding í hreindýrahliðið! Farðu á stað 13 og lagaðu hliðið.');
   }
@@ -1785,7 +1782,7 @@ function drawObject(o) {
       NIGHT_CHARACTERS.drawBuilding(ctx,o,{x,y,width,height,time:clock,reducedMotion:!motionOK});
     }
   }
-  if(o.id===1)NIGHT_TREE.draw(ctx,{x,y,width,height,time:clock,state:nightEvents.tree,reducedMotion:nightEvents.tree==='fire'?!fireMotion.checked:!motionOK});
+  if(o.id===1)NIGHT_TREE.draw(ctx,{x,y,width,height,time:clock,state:nightEvents.tree,reducedMotion:nightEvents.tree==='fire'?false:!motionOK});
   if(o.art==='lamp')lampHalo(x,y-height*.88,31*camera.scale,.76);
   if(o.id===15)lampHalo(x,y-height*.31,51*camera.scale,.56);
   ctx.restore();
@@ -2069,7 +2066,7 @@ function draw() {
   const work=shovelWorkState(),shovelBody=work?.body??null;
   const shovelWork=work?winterTrailer.workPose(work.body,work.elapsed):null;
   const kids=winterStorm.active&&!snowballQuest.followCat?[]:winterSnowball.kids.filter(k=>!snowballQuest.hideTarget||k.id!==snowballQuest.target);
-  const front=[...scenery,...(!hasExtinguisher?[extinguisherStand]:[]),snowman,craftTree,craftChild,...(craftPhase==='lost'?[craftOrnament]:[]),...(snowmanPhase==='lost'?[fallenCarrot]:[]),...kids,...(winterDeer.phase==='idle'?NIGHT_CHARACTERS.reindeer(clock,!deerMotion.checked):winterDeer.deer),
+  const front=[...scenery,...(!hasExtinguisher?[extinguisherStand]:[]),snowman,craftTree,craftChild,...(craftPhase==='lost'?[craftOrnament]:[]),...(snowmanPhase==='lost'?[fallenCarrot]:[]),...kids,...(winterDeer.phase==='idle'?NIGHT_CHARACTERS.reindeer(clock,false):winterDeer.deer),
     ...winterRoamers.entities(),...winterTrailer.poses,player,...(helper?[helper]:[])].sort((a,b)=>depth(a.x-b.x,a.y-b.y));
   for(const o of front){if(o===player)drawPlayer(shovelBody===player?shovelWork:null);else if(o===helper)drawHelper(o,shovelWork);else if(o.kind==='arch')drawArch(o);
     else if(o.kind==='winter-roamer'||o.kind==='winter-guest')winterRoamers.draw(ctx,o,{scale:camera.scale,elevation:camera.elevation,reducedMotion:!motionOK,shadow,viewport:scene});
@@ -2199,7 +2196,7 @@ function tick(time){
     for(const notice of winterTrailer.update(dt,{player,helperProgress:toiletIncident.phase==='working'?toiletIncident.elapsed/TOILET_TASK.workDuration:null}))announceNight(notice);
     updateShovelEffect();updateTreeFireEffect();
     const indoors=kamar.inside||hotdogShop.inside;
-    for(const notice of winterDeer.update(dt,indoors||winterTrailer.playerHidden?null:player,deerMotion.checked))announceNight(notice);
+    for(const notice of winterDeer.update(dt,indoors||winterTrailer.playerHidden?null:player,true))announceNight(notice);
     renderDeerTask();
     const bearNotice=winterBear.update(dt,{elapsed:-1,outdoors:!indoors&&!winterTrailer.locksPlayer&&toiletIncident.phase!=='calling',visitorsClosed:winterStorm.active});
     if(bearNotice)announceNight(bearNotice);
@@ -2675,8 +2672,7 @@ const preferences='adventugardurinn-v3:options';
 function saveOptions(){
   try{
     localStorage.setItem(preferences,JSON.stringify({
-      music:musicEnabled.checked,effects:effectsEnabled.checked,zoom:zoomInput.valueAsNumber,
-      fire:fireMotion.checked,deer:deerMotion.checked
+      music:musicEnabled.checked,effects:effectsEnabled.checked,zoom:zoomInput.valueAsNumber
     }));
   }catch{} // Private browsing may disable persistent storage.
 }
@@ -2684,14 +2680,12 @@ try{
   const saved=JSON.parse(localStorage.getItem(preferences)||'{}');
   if(typeof saved.music==='boolean')musicEnabled.checked=saved.music;
   if(typeof saved.effects==='boolean')effectsEnabled.checked=saved.effects;
-  if(motionOK&&typeof saved.fire==='boolean')fireMotion.checked=saved.fire;
-  if(motionOK&&typeof saved.deer==='boolean')deerMotion.checked=saved.deer;
   if(Number.isInteger(saved.zoom)&&saved.zoom>=70&&saved.zoom<=160){
     zoomInput.value=saved.zoom;zoomInput.dispatchEvent(new Event('input'));
   }
   updateMusicControl();
 }catch{}
-for(const control of [musicEnabled,effectsEnabled,zoomInput,fireMotion,deerMotion])control.addEventListener('change',saveOptions);
+for(const control of [musicEnabled,effectsEnabled,zoomInput])control.addEventListener('change',saveOptions);
 $('#title-sound').addEventListener('click',saveOptions);
 const legacyGully = params.get('gully') === '1';
 if (legacyGully || params.get('screen') === 'selection') showPicker();

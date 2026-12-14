@@ -1,10 +1,14 @@
 # Staða v3 · 14. desember 2026
 
+## Stillingar — 14. desember 2026
+
+Val um hreyfingu eldloga og hreindýra hefur verið fjarlægt. Báðar hreyfingar eru alltaf virkar og eldri vistuð gildi eru hunsuð. Aðrar stillingar eru óbreyttar.
+
 ## Sameinuð útgáfa á GitHub Pages
 
 Nýja grafíkin og leikvirknin úr Gemini `f9b8318` eru komin í V3. Leiðsögn, stýringar og stjörnusöfnun V3 fylgja með. Frumskrár í [prototype](../prototype/) vísa í allar 93 PNG-myndirnar. Smíðaforritið pakkar myndunum með taplausri þjöppun og varðveitir upprunalegu skrárnar.
 
-Endurbygging úr frumskránum skilaði nákvæmlega sömu skrá og [sjálfstæði leikurinn](../demo/gonguprofun.html) á `main` og [útgáfan á GitHub Pages](https://aron5109.github.io/adventugardurinn-v3/?v=9be8b44). SHA-256 er `716c53f25a37c9750914ef275a9479834916b66ac45b3e6d7689ccc55d6c6ec0`.
+Fyrir breytingu á hreyfistillingum skilaði endurbygging úr frumskránum nákvæmlega sömu skrá og [sjálfstæði leikurinn](../demo/gonguprofun.html) á `main` og [útgáfan á GitHub Pages](https://aron5109.github.io/adventugardurinn-v3/?v=9be8b44). SHA-256 er `716c53f25a37c9750914ef275a9479834916b66ac45b3e6d7689ccc55d6c6ec0`.
 
 Í fyrri hraðaðri símahermun virkjaði snerting stundum ekki aðgerðarhnappinn. Orsökin er óstaðfest. Engin ný leikjapróf voru keyrð við birtingu.
 
