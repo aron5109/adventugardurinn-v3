@@ -1,4 +1,10 @@
-# Staða v3 · 13. desember 2026
+# Staða v3 · 14. desember 2026
+
+## Flutningur úr Gemini frá 13. desember
+
+Greinin geymir 93 óbreyttar PNG-myndir úr `f9b8318`. Sjálfstæða skráin `demo/gonguprofun.html` geymir sameinaða leikinn með grafík og leikvirkni úr Gemini og leiðsögn, stýringu og stjörnum úr V3. Frumskrárnar í `prototype/` eru enn eldri útgáfan á þessari grein. Endurbygging úr þeim myndi því skrifa yfir sameininguna.
+
+Prófunum var hætt að beiðni eiganda. Í hraðaðri símahermun virkjaði snerting stundum ekki aðgerðarhnappinn. Orsökin er óstaðfest. Engin birting á GitHub Pages úr þessari grein.
 
 Leikurinn er í [opnu geymslunni adventugardurinn-v3](https://github.com/aron5109/adventugardurinn-v3) á greininni `main`. Upprunaverkefnið er óbreytt. Sæktu [HTML-skrána](../demo/gonguprofun.html) og opnaðu hana í vafra til að spila án nettengingar. Fyrir GitHub Pages er sjálfstæða útgáfan á [greininni gh-pages](https://github.com/aron5109/adventugardurinn-v3/tree/gh-pages).
 
