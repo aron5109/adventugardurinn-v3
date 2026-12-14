@@ -206,6 +206,11 @@ function buildNightKamarArt() {
   return art;
 }
 
+const nightKamarSprite=(()=>{
+  if(typeof Image!=='function')return null;
+  const img=new Image();img.decoding='async';img.src='../assets/park/kamar/kamar_room.png';
+  return img;
+})();
 function drawNightKamar(ctx, scene, kamar, player, drawSprite, costume=null) {
   const room = NIGHT_KAMAR.room;
   const scale = Math.max(.1, Math.min((scene.width-14)/room.width,(scene.height-76)/room.height));
@@ -213,18 +218,36 @@ function drawNightKamar(ctx, scene, kamar, player, drawSprite, costume=null) {
   const { x, y, facing, moving, step } = kamar.position;
   const px=left+x*scale, py=top+y*scale;
   const height=room.characterHeight*scale, width=height*2/3;
-  const pose=moving?Math.floor(step/.9)%4:1;
+  const pose=moving?Math.floor(step/2.2)%4:1;
   const frame=facing==='down'&&!moving?'idle0':'walk_'+facing+pose;
   ctx.save();
   ctx.fillStyle='#172333';
   ctx.fillRect(0,0,scene.width,scene.height);
-  ctx.imageSmoothingEnabled=false;
-  if (!nightKamarArt) nightKamarArt=buildNightKamarArt();
-  ctx.drawImage(nightKamarArt,Math.round(left),Math.round(top),Math.round(room.width*scale),Math.round(room.height*scale));
-  if(costume)WINTER_BEAR.drawRack(ctx,{x:left+WINTER_BEAR.rack.x*scale,y:top+WINTER_BEAR.rack.drawY*scale,height:26*scale,occupied:!costume.wearing});
-  ctx.fillStyle='#302536'; ctx.beginPath();
+  if(nightKamarSprite&&nightKamarSprite.complete&&nightKamarSprite.naturalWidth>0){
+    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(nightKamarSprite,Math.round(left),Math.round(top),Math.round(room.width*scale),Math.round(room.height*scale));
+  }else{
+    ctx.imageSmoothingEnabled=false;
+    if (!nightKamarArt) nightKamarArt=buildNightKamarArt();
+    ctx.drawImage(nightKamarArt,Math.round(left),Math.round(top),Math.round(room.width*scale),Math.round(room.height*scale));
+  }
+  if(costume){
+    if(costume.phase==='reported'||costume.phase==='return'){
+      ctx.save();
+      ctx.fillStyle='rgba(255,224,132,.18)';
+      ctx.strokeStyle='rgba(255,224,132,.55)';
+      ctx.lineWidth=Math.max(1.5,scale*.6);
+      ctx.beginPath();
+      ctx.ellipse(left+(WINTER_BEAR.rack.x-8)*scale,top+(WINTER_BEAR.rack.y+5)*scale,18*scale,9*scale,0,0,Math.PI*2);
+      ctx.fill();ctx.stroke();
+      ctx.restore();
+    }
+    WINTER_BEAR.drawRack(ctx,{x:left+(WINTER_BEAR.rack.x-10)*scale,y:top+(WINTER_BEAR.rack.drawY-4)*scale,height:24*scale,occupied:!costume.wearing});
+  }
+  ctx.fillStyle='rgba(30,24,42,.34)'; ctx.beginPath();
   ctx.ellipse(px,py,width*.28,Math.max(1,width*.07),0,0,Math.PI*2); ctx.fill();
-  if(costume?.wearing)WINTER_BEAR.drawWear(ctx,{x:px,y:py,height:height*1.09,facing,moving,step:step*2.7,waving:false});
+  if(costume?.wearing)WINTER_BEAR.drawWear(ctx,{x:px,y:py,height:height*1.09,facing,moving,step:step*1.6,waving:false});
   else drawSprite(player.character+'_'+frame,px-width/2,py-height*352/384,width,height);
   ctx.fillStyle='#fff0bd'; ctx.font='bold '+Math.max(8,Math.round(scale*3.4))+'px system-ui';
   ctx.textAlign='center'; ctx.fillText('ÚT',Math.round(left+room.exitX*scale),Math.round(top+room.height*scale+Math.max(9,scale*4.5)));

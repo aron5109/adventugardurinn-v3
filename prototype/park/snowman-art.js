@@ -62,7 +62,32 @@ const snowmanArt=(()=>{
  poly(n,'#ffb95b',26,20,30,20,32,21,27,21);
  return {empty,nose};
 })();
+const snowmanSprites=(()=>{
+ const map={};
+ if(typeof Image!=='function')return map;
+ const paths={
+   full:'../assets/park/snowman/snowman_full.png',
+   nonose:'../assets/park/snowman/snowman_nonose.png',
+   carrot:'../assets/park/props/carrot.png'
+ };
+ for(const [k,src] of Object.entries(paths)){
+   const img=new Image();img.decoding='async';img.src=src;map[k]=img;
+ }
+ return map;
+})();
 function drawSnowmanArt(ctx,x,y,hasNose=true,height=54){
+ const sprite=snowmanSprites[hasNose?'full':'nonose'];
+ if(sprite&&sprite.complete&&sprite.naturalWidth>0){
+   const h=Math.round(height*1.08),w=Math.round(h*240/260);
+   const left=Math.round(x-w/2),top=Math.round(y-h*252/260);
+   ctx.save();
+   ctx.fillStyle='rgba(40,61,101,.22)';ctx.beginPath();
+   ctx.ellipse(x,y,w*.36,Math.max(2,h*.075),0,0,Math.PI*2);ctx.fill();
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(sprite,left,top,w,h);
+   ctx.restore();
+   return;
+ }
  const w=Math.round(height*52/56),left=Math.round(x-w/2),top=Math.round(y-height),h=Math.round(height);
  ctx.save();ctx.imageSmoothingEnabled=false;
  ctx.drawImage(snowmanArt.empty,left,top,w,h);
@@ -70,6 +95,17 @@ function drawSnowmanArt(ctx,x,y,hasNose=true,height=54){
  ctx.restore();
 }
 function drawSnowmanCarrot(ctx,x,y,width=13){
+ const sprite=snowmanSprites.carrot;
+ if(sprite&&sprite.complete&&sprite.naturalWidth>0){
+   const w=Math.max(4,Math.round(width*1.35)),h=Math.max(3,Math.round(w*80/128));
+   ctx.save();
+   ctx.fillStyle='rgba(40,61,101,.22)';ctx.beginPath();
+   ctx.ellipse(x,y,w*.38,Math.max(1.5,h*.18),0,0,Math.PI*2);ctx.fill();
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(sprite,Math.round(x-w/2),Math.round(y-h*0.85),w,h);
+   ctx.restore();
+   return;
+ }
  const w=Math.round(width),h=Math.round(width*5/11),left=Math.round(x-w/2),top=Math.round(y-h);
  ctx.save();ctx.imageSmoothingEnabled=false;
  ctx.drawImage(snowmanArt.nose,26,19,11,5,left,top,w,h);

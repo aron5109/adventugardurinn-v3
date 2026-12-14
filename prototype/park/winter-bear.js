@@ -1,39 +1,61 @@
 // Copyright © 2026 Aron Þór Guðmundsson. All rights reserved. See LICENSE.
 'use strict';
 
-// Original polar-bear mascot costume. Time counts only outdoors when the
-// garden is open. The game loop supplies active play time, not wall time.
+// Count each guest once per shift. The park controller only offers waves outdoors.
 const WINTER_BEAR = (() => {
-  const duration=180, scheduledAt=80;
+  const waveGoal=5, scheduledAt=80;
   const rack=Object.freeze({x:94,y:67,drawY:58});
   const notice={
     reported:'Ísbjarnarleikarinn svaf yfir sig! Búningurinn hangir inni í kamrinum.',
-    picked:'Ísbjarnavaktin hefst úti. Skemmtu gestum í þrjár mínútur.',
-    return:'Ísbjarnavakt lokið! Skilaðu búningnum á snagann.',
+    picked:'Ísbjarnavaktin hefst úti. Veifaðu til 5 gesta í garðinum.',
+    return:'Þú veifaðir til 5 gesta! Skilaðu búningnum á snagann.',
     done:'Búningurinn er kominn á sinn stað. Vel gert!'
   };
   const eligible=character=>character==='gully'||character==='raven';
+  const guestKey=guest=>{
+    if(typeof guest==='string'&&guest)return guest;
+    if(!guest||typeof guest!=='object')return null;
+    if(guest.id)return String(guest.id);
+    if(guest.kind&&Number.isFinite(guest.x)&&Number.isFinite(guest.y))return guest.kind+':'+Math.round(guest.x)+','+Math.round(guest.y);
+    return null;
+  };
   function create(){
-    let phase, remaining, wearer;
-    function reset(){phase='waiting';remaining=duration;wearer=null;}
+    let phase, wearer;
+    const greeted=new Set();
+    function reset(){phase='waiting';wearer=null;greeted.clear();}
     function report(){
       if(phase!=='waiting')return null;
       phase='reported';return notice.reported;
     }
-    function update(dt,{elapsed,outdoors,visitorsClosed}={}){
+    function update(dt,{elapsed}={}){
       if(phase==='waiting'&&Number.isFinite(elapsed)&&elapsed>=scheduledAt)return report();
-      if(phase!=='performing'||!outdoors||visitorsClosed||!Number.isFinite(dt)||dt<=0)return null;
-      remaining=Math.max(0,remaining-dt);
-      if(remaining>=1e-8)return null;
-      remaining=0;
-      phase='return';return notice.return;
+      return null;
+    }
+    function hasGreeted(guest){
+      const key=guestKey(guest);
+      return key!==null&&greeted.has(key);
+    }
+    function wave(guests=[]){
+      if(phase!=='performing')return {added:0,count:greeted.size,goal:waveGoal,completed:false,notice:null};
+      let added=0;
+      for(const guest of (Array.isArray(guests)?guests:[guests])){
+        if(greeted.size>=waveGoal)break;
+        const key=guestKey(guest);
+        if(!key||greeted.has(key))continue;
+        greeted.add(key);added++;
+      }
+      if(greeted.size>=waveGoal){
+        phase='return';
+        return {added,count:greeted.size,goal:waveGoal,completed:true,notice:notice.return};
+      }
+      return {added,count:greeted.size,goal:waveGoal,completed:false,notice:null};
     }
     function choice({inside,position,character}={}){
-      const byRack=()=>inside&&eligible(character)&&position&&Math.hypot(position.x-rack.x,position.y-rack.y)<=14;
+      const byRack=()=>inside&&eligible(character)&&position&&Math.hypot(position.x-(rack.x-8),position.y-(rack.y+4))<=34;
       if(!byRack())return null;
       if(phase==='reported')return {text:'Klæðast ísbjarnarbúningnum · F',run:()=>{
         if(phase!=='reported'||!byRack())return null;
-        wearer=character;phase='performing';return notice.picked;
+        wearer=character;phase='performing';greeted.clear();return notice.picked;
       }};
       if(phase==='return'&&wearer===character)return {text:'Skila ísbjarnarbúningnum · F',run:()=>{
         if(phase!=='return'||wearer!==character||!byRack())return null;
@@ -42,8 +64,9 @@ const WINTER_BEAR = (() => {
       return null;
     }
     reset();
-    return {reset,report,update,choice,
-      get phase(){return phase;},get remaining(){return remaining;},
+    return {reset,report,update,wave,hasGreeted,choice,
+      get phase(){return phase;},get waves(){return greeted.size;},
+      get waveGoal(){return waveGoal;},get remaining(){return Math.max(0,waveGoal-greeted.size);},
       get wearer(){return wearer;},get wearing(){return wearer!==null;}};
   }
 
@@ -179,6 +202,37 @@ const WINTER_BEAR = (() => {
     ctx.drawImage(a,Math.round(x-AX*unit),Math.round(y-AY*unit),Math.max(1,Math.round(W*unit)),Math.max(1,Math.round(H*unit)));
     ctx.restore();
   }
+  const bearSprites=(()=>{
+    const map={};
+    if(typeof Image!=='function')return map;
+    const paths={
+      idle:'../assets/park/bear/bear_idle.png',
+      walk:'../assets/park/bear/bear_walk.png',
+      walkMid:'../assets/park/bear/bear_walk_mid.png',
+      walk2:'../assets/park/bear/bear_walk_2.png',
+      front1:'../assets/park/bear/bear_front_w1.png',
+      front2:'../assets/park/bear/bear_front_w2.png',
+      wave:'../assets/park/bear/bear_wave.png'
+    };
+    for(const [k,src] of Object.entries(paths)){
+      const img=new Image();img.decoding='async';img.src=src;map[k]=img;
+    }
+    return map;
+  })();
+  const ready=img=>img&&img.complete&&img.naturalWidth>0?img:null;
+  function drawBearSprite(ctx,img,x,y,height,flip=false,tilt=0,bob=0,sx=1,sy=1){
+    if(!Number.isFinite(height)||height<=0)return;
+    const h=Math.max(1,Math.round(height*1.12));
+    const w=Math.max(1,Math.round(h*240/280));
+    ctx.save();
+    ctx.translate(Math.round(x),Math.round(y+bob));
+    if(tilt)ctx.rotate(tilt);
+    ctx.scale(flip?-sx:sx,sy);
+    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(img,Math.round(-w/2),Math.round(-h*268/280),w,h);
+    ctx.restore();
+  }
   function drawWear(ctx,{x,y,height=35,facing='down',moving=false,step=0,clock=0,reducedMotion=false,waving,waveTime=0}){
     const direction=['down','up','left','right'].includes(facing)?facing:'down';
     const n=moving&&Number.isFinite(step)?Math.floor(Math.abs(step)/2.6)%8:-1;
@@ -189,6 +243,39 @@ const WINTER_BEAR = (() => {
     const periodic=waving===undefined&&!moving&&!reducedMotion&&t>=3.0&&t<4.0;
     const elapsed=intentional?(Number.isFinite(waveTime)?Math.max(0,waveTime):0):t-3.0;
     const wave=intentional&&reducedMotion?3:(intentional||periodic?Math.floor(elapsed*8)%2+2:0);
+    const idleImg=ready(bearSprites.idle);
+    if(idleImg){
+      const walkImg=ready(bearSprites.walk)||idleImg;
+      const walkMidImg=ready(bearSprites.walkMid)||walkImg;
+      const walk2Img=ready(bearSprites.walk2)||walkImg;
+      const front1Img=ready(bearSprites.front1)||idleImg;
+      const front2Img=ready(bearSprites.front2)||idleImg;
+      const waveImg=ready(bearSprites.wave)||idleImg;
+      if(wave>=2){
+        const tilt=reducedMotion?0:Math.sin(elapsed*7)*0.055;
+        const bob=reducedMotion?0:-Math.abs(Math.sin(elapsed*3.5))*height*0.025;
+        drawBearSprite(ctx,waveImg,x,y,height,false,tilt,bob);
+        return;
+      }
+      if(moving){
+        const side=direction==='left'||direction==='right';
+        const s=Number.isFinite(step)?Math.abs(step):0;
+        const frameIdx=Math.floor(s/3.6)%4;
+        const phase=s*(Math.PI/7.2);
+        const bounce=-Math.abs(Math.sin(phase))*height*(side?0.032:0.03);
+        const tilt=Math.sin(phase)*(side?0.024:0.042);
+        if(side){
+          const sideFrames=[walkImg,walkMidImg,walk2Img,walkMidImg];
+          drawBearSprite(ctx,sideFrames[frameIdx],x,y,height,direction==='left',tilt,bounce);
+        }else{
+          const frontFrames=[front1Img,idleImg,front2Img,idleImg];
+          drawBearSprite(ctx,frontFrames[frameIdx],x,y,height,false,tilt,bounce);
+        }
+        return;
+      }
+      drawBearSprite(ctx,idleImg,x,y,height,false,0,0);
+      return;
+    }
     stamp(ctx,tile(direction,n,wave),x,y,height);
   }
   function drawRack(ctx,{x,y,height=27,occupied=true}){
@@ -202,7 +289,14 @@ const WINTER_BEAR = (() => {
       r(ctx,shade,-1,12,2,7);
     }
     ctx.restore();
-    if(occupied)stamp(ctx,tile('down',-1,0),x,y+height*.24,height*.88);
+    if(occupied){
+      const idleImg=bearSprites.idle;
+      if(idleImg&&idleImg.complete&&idleImg.naturalWidth>0){
+        drawBearSprite(ctx,idleImg,x,y+height*.26,height*.84,false,0,0);
+      }else{
+        stamp(ctx,tile('down',-1,0),x,y+height*.24,height*.88);
+      }
+    }
   }
-  return Object.freeze({create,drawWear,drawRack,rack,duration,scheduledAt});
+  return Object.freeze({create,drawWear,drawRack,rack,waveGoal,scheduledAt});
 })();

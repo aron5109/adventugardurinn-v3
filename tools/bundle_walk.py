@@ -5,7 +5,10 @@ import argparse
 import tempfile
 import base64
 import re
+from io import BytesIO
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "prototype"
@@ -17,10 +20,30 @@ def source_text(match):
     return f"<{tag}>\n{path.read_text(encoding='utf-8')}\n</{tag}>"
 
 
+def pack_sprite(path, original):
+    """Keep all four channels, including RGB under fully transparent pixels."""
+    with Image.open(BytesIO(original)) as image:
+        sprite = image.convert("RGBA")
+    buffer = BytesIO()
+    sprite.save(buffer, format="WEBP", lossless=True, method=3, exact=True)
+    packed = buffer.getvalue()
+    if len(packed) >= len(original):
+        return original, "image/png"
+    with Image.open(BytesIO(packed)) as result:
+        if result.size != sprite.size or result.convert("RGBA").tobytes() != sprite.tobytes():
+            raise ValueError(f"Lossless encoding changed pixels in {path}")
+    return packed, "image/webp"
+
+
 def embedded_asset(match):
-    path = SOURCE / match[0]
-    data = base64.b64encode(path.read_bytes()).decode("ascii")
+    path = (SOURCE / match[0]).resolve()
+    payload = path.read_bytes()
     mime = {".png":"image/png", ".woff":"font/woff", ".webp": "image/webp", ".mp3": "audio/mpeg", ".wav": "audio/wav"}[path.suffix]
+    # The original walk atlas and its police sprite are embedded verbatim.
+    park = ROOT / "assets" / "park"
+    if path.suffix == ".png" and path.is_relative_to(park) and not path.is_relative_to(park / "walk"):
+        payload, mime = pack_sprite(path, payload)
+    data = base64.b64encode(payload).decode("ascii")
     return f"data:{mime};base64,{data}"
 
 

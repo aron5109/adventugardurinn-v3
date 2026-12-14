@@ -143,8 +143,42 @@ const drawVisitorArt=(()=>{
     }
     return tile;
   }
+  const visitorSprites=(()=>{
+    const list=[];
+    if(typeof Image!=='function')return list;
+    const paths=[
+      ['../assets/park/visitors/v0_w1.png','../assets/park/visitors/v0_w2.png'],
+      ['../assets/park/visitors/v1_w1.png','../assets/park/visitors/v1_w2.png'],
+      ['../assets/park/visitors/v2_w1.png','../assets/park/visitors/v2_w2.png'],
+      ['../assets/park/visitors/v3_w1.png','../assets/park/visitors/v3_w2.png'],
+      ['../assets/park/visitors/v4_w1.png','../assets/park/visitors/v4_w2.png'],
+      ['../assets/park/visitors/v5_w1.png','../assets/park/visitors/v5_w2.png'],
+      ['../assets/park/visitors/v6_w1.png','../assets/park/visitors/v6_w2.png']
+    ];
+    for(const pair of paths){
+      list.push(pair.map(src=>{const img=new Image();img.decoding='async';img.src=src;return img;}));
+    }
+    return list;
+  })();
   return (ctx,x,y,scale,id,heading=0,phase=0)=>{
     if(!Number.isInteger(id)||!people[id])return false;
+    const pair=visitorSprites[id];
+    const moving=Math.abs(phase)>1e-4;
+    const idx=moving?mod(Math.floor(phase/Math.PI),2):0;
+    const sprite=pair&&pair[idx]&&pair[idx].complete&&pair[idx].naturalWidth>0?pair[idx]:(pair&&pair[0]&&pair[0].complete&&pair[0].naturalWidth>0?pair[0]:null);
+    if(sprite){
+      const h=28.5*people[id].t*scale,w=h*200/280;
+      const bob=moving?-Math.abs(Math.sin(phase))*0.9*scale:0;
+      const flip=Math.cos(heading)<-0.05;
+      ctx.save();
+      ctx.translate(Math.round(x),Math.round(y+bob));
+      if(flip)ctx.scale(-1,1);
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(sprite,Math.round(-w/2),Math.round(-h*272/280),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));
+      ctx.restore();
+      return true;
+    }
     const dir=mod(Math.round(heading/TAU*4),4),f=mod(Math.floor(phase/TAU*4),4),key=id+':'+dir+':'+f;
     if(!store.has(key))store.set(key,make(id,dir,f));
     // The 40×60 Gullý frame is drawn at h=27. Keep exactly that world baseline.

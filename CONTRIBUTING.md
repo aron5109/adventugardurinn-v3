@@ -14,7 +14,7 @@
 
 ## Smíði og próf
 
-Notaðu Node.js 22 eða nýrra og Python 3.11 eða nýrra. Leikurinn sjálfur þarf einungis vafra. Playwright, Pillow og FontTools eru verkfæri fyrir þróun.
+Notaðu Node.js 22 eða nýrra og Python 3.11 eða nýrra. Leikurinn sjálfur þarf einungis vafra. Smíði með `npm run build` eða `python3 tools/bundle_walk.py` krefst Pillow með WebP-stuðningi. Smíðaforritið les PNG-myndirnar úr `assets/park/`, þjappar þeim taplaust fyrir sjálfstæðu skrána og ber öll lit- og gegnsæisgildi saman við frumritið. Minni PNG-skrár og gögn í `walk/` halda upprunalegu sniði. Við útgáfuna 14. desember var notað libwebp 1.6.0.
 
 ```sh
 npm install --no-package-lock

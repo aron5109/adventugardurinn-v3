@@ -46,7 +46,16 @@ h2{font-size:clamp(22px,3.7vw,32px);color:var(--gold);margin:0;text-shadow:0 2px
 .location strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .actions{flex-shrink:0}
 .actions button{padding:8px 12px;background-color:var(--night)}
-#open-settings{width:44px;justify-content:center}
+#open-settings,#open-help{width:44px;justify-content:center}
+#open-help{font:700 22px/1 var(--body);color:var(--ice)}
+#help summary{cursor:pointer;min-height:36px}
+#help p,#instructions p{line-height:1.45}
+#help-dialog header{position:sticky;top:0;background:var(--night);z-index:1}
+#instructions p+p{border-top:1px solid #385372;padding-top:12px}
+@media(max-width:375px){
+  /* The full instructions are also in Settings when the timer takes this space. */
+  #tasks-toggle:not([hidden])~#open-help{display:none}
+}
 #open-settings .glyph{color:var(--ice)}
 #tasks-toggle[aria-expanded=true]{border-color:var(--gold)}
 #tasks-count,#next-task-timer,.quest-timer{font-size:18px;color:var(--gold);white-space:nowrap}

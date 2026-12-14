@@ -1,6 +1,8 @@
 # Vinnuskrá v3
 
-- 14. desember 2026 · Sjálfstæða skráin `demo/gonguprofun.html` geymir sameinaða leikinn með grafík og leikvirkni úr Gemini og leiðsögn, stýringu og stjörnum úr V3. Frumskrárnar í `prototype/` eru enn eldri útgáfan á þessari grein. Endurbygging úr þeim myndi því skrifa yfir sameininguna. Stöðvaði prófanir að beiðni eiganda.
+- 14. desember 2026 · Endurheimti 20 frumskrár í `prototype/` úr sjálfstæðu útgáfunni á `main` og tengdi myndir aftur við frumskrár eftir mynddílum. Uppfærði `tools/bundle_walk.py` fyrir taplausa WebP-þjöppun. Birti leikinn í [9be8b44](https://github.com/aron5109/adventugardurinn-v3/commit/9be8b44100bb11d67c1daa630722b543931fcb16) og varðveitti báðar undirsíðurnar. Niðurhal af GitHub Pages, endurbygging og sjálfstæða útgáfan í `8ae96bf` gáfu öll sömu SHA-256 gátsummu. Engin ný leikjapróf.
+
+- 14. desember 2026 · Sjálfstæða skráin `demo/gonguprofun.html` geymir sameinaða leikinn með grafík og leikvirkni úr Gemini og leiðsögn, stýringu og stjörnum úr V3. Á þeim tímapunkti var enn eftir að uppfæra frumskrárnar í `prototype/`. Stöðvaði prófanir að beiðni eiganda.
 
 - 14. desember 2026 · Bar saman V3 við f9b8318. Flutti 93 myndir úr assets/park með óbreyttum Git-auðkennum og uppfærði réttindaskrá og gátsummur. Snjóvaktarprufan helst óbreytt.
 

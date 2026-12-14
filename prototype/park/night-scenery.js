@@ -162,6 +162,34 @@ const NIGHT_SCENERY = (() => {
       if(foldColors[k])rect(ctx,foldColors[k],x+i*cw,y+j*ch,cw,ch);
     }
   }
+  const flagSprites=(()=>{
+    const map={};
+    if(typeof Image!=='function')return map;
+    const paths={wave:'../assets/park/flag/flag_wave.png',fallen:'../assets/park/flag/flag_fallen.png'};
+    for(const [k,src] of Object.entries(paths)){
+      const img=new Image();img.decoding='async';img.src=src;map[k]=img;
+    }
+    return map;
+  })();
+  function drawFlagSprite(ctx,img,x,y,w,h,time,reducedMotion){
+    const columns=flagColumns(time,reducedMotion);
+    const n=columns.length, sw=img.naturalWidth/n, sh=img.naturalHeight, sxStep=w/n;
+    let left=x;
+    ctx.save();
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    for(let u=0;u<n;u++){
+      const c=columns[u];
+      const cw=sxStep*c.width, top=y+c.y*(h/26);
+      ctx.drawImage(img,u*sw,0,sw,sh,left,top,cw+.55,h);
+      if(c.shade>.32){
+        ctx.fillStyle='rgba(255,252,240,.11)';ctx.fillRect(left,top+h*.08,cw,h*.82);
+      }else if(c.shade<-.36){
+        ctx.fillStyle='rgba(6,18,46,.14)';ctx.fillRect(left,top+h*.08,cw,h*.82);
+      }
+      left+=cw;
+    }
+    ctx.restore();
+  }
   function drawFlag(ctx,{x,y,width,height,time=0,state='raised',lift=0,reducedMotion=false,drawPole}){
     const left=x-width/2,top=y-height;
     if(drawPole){
@@ -170,16 +198,32 @@ const NIGHT_SCENERY = (() => {
       ctx.rect(left+width*.492,top+height*.237,width*.512+1,height*.763+1);
       ctx.clip();drawPole();ctx.restore();
     }
-    const px=left+width*.49, flagW=width*.51, flagH=height*.122;
-    const baseTop=y-height*.18;
-    const atop=top+height*.034;
+    const px=left+width*.488, flagW=width*.56, flagH=height*.145;
+    const baseTop=y-height*.19;
+    const atop=top+height*.028;
+    const waveImg=flagSprites.wave, fallenImg=flagSprites.fallen;
     if(state==='down'){
-      drawFold(ctx,px+width*.04,y-height*.056,flagW*1.07,flagH*.50);
+      if(fallenImg&&fallenImg.complete&&fallenImg.naturalWidth>0){
+        const fw=flagW*1.04, fh=fw*110/200;
+        ctx.save();
+        ctx.fillStyle='rgba(30,48,80,.24)';ctx.beginPath();
+        ctx.ellipse(px+fw*.54,y-height*.018,fw*.44,Math.max(1.5,fh*.16),0,0,Math.PI*2);ctx.fill();
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        ctx.drawImage(fallenImg,px+width*.015,y-fh-height*.012,fw,fh);
+        ctx.restore();
+      }else{
+        drawFold(ctx,px+width*.04,y-height*.056,width*.51*1.07,height*.122*.50);
+      }
       return;
     }
     const progress=state==='hoisting'?clamp(Number.isFinite(lift)?lift:0):1;
     const flagTop=baseTop+(atop-baseTop)*progress;
-    drawFabric(ctx,px,flagTop,flagW*(.57+.43*progress),flagH*(.78+.22*progress),time,reducedMotion);
+    const dw=flagW*(.58+.42*progress), dh=flagH*(.78+.22*progress);
+    if(waveImg&&waveImg.complete&&waveImg.naturalWidth>0){
+      drawFlagSprite(ctx,waveImg,px,flagTop,dw,dh,time,reducedMotion);
+    }else{
+      drawFabric(ctx,px,flagTop,width*.51*(.57+.43*progress),height*.122*(.78+.22*progress),time,reducedMotion);
+    }
   }
   const trees=perimeter(PARK_BOUNDARY,PLACES,SCENERY);
   const speakers=speakerPoints(RINK);

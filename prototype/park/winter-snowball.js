@@ -160,6 +160,40 @@ const WINTER_SNOWBALL = (() => {
     function remaining(target) {return target ? Math.max(0,(slowed.get(key(target))||0)-clock) : 0;}
     function pace(target) {return remaining(target)>0?PACE:1;}
 
+    const kidSprites = (() => {
+      const paths = {
+        'snow-child-1:idle': '../assets/park/kids/kid1_idle.png',
+        'snow-child-1:walk1': '../assets/park/kids/kid1_walk1.png',
+        'snow-child-1:walk2': '../assets/park/kids/kid1_walk2.png',
+        'snow-child-1:throw': '../assets/park/kids/kid1_throw.png',
+        'snow-child-2:idle': '../assets/park/kids/kid2_idle.png',
+        'snow-child-2:walk1': '../assets/park/kids/kid2_walk1.png',
+        'snow-child-2:walk2': '../assets/park/kids/kid2_walk2.png',
+        'snow-child-2:throw': '../assets/park/kids/kid2_throw.png',
+        'snow-child-3:idle': '../assets/park/kids/kid3_idle.png',
+        'snow-child-3:walk1': '../assets/park/kids/kid3_walk1.png',
+        'snow-child-3:walk2': '../assets/park/kids/kid3_walk2.png',
+        'snow-child-3:throw': '../assets/park/kids/kid3_throw.png',
+        'snow-child-4:idle': '../assets/park/kids/kid4_idle.png',
+        'snow-child-4:walk1': '../assets/park/kids/kid4_walk1.png',
+        'snow-child-4:walk2': '../assets/park/kids/kid4_walk2.png',
+        'snow-child-4:throw': '../assets/park/kids/kid4_throw.png'
+      };
+      const map = {};
+      if (typeof Image !== 'function') return map;
+      for (const [k, src] of Object.entries(paths)) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        map[k] = img;
+      }
+      return map;
+    })();
+    function kidSprite(id, pose) {
+      const img = kidSprites[id + ':' + pose];
+      return img && img.complete && img.naturalWidth > 0 ? img : null;
+    }
+
     function drawKid(ctx,k,{project,scale}) {
       const [sx,sy]=project(k.x,k.y);
       if(ctx.canvas && (sx<-40||sx>ctx.canvas.width+40||sy<-30||sy>ctx.canvas.height+45))return;
@@ -174,7 +208,24 @@ const WINTER_SNOWBALL = (() => {
       ctx.save();
       ctx.fillStyle='rgba(40,61,101,.20)';ctx.beginPath();
       ctx.ellipse(sx,sy,5.5*unit,1.55*unit,0,0,Math.PI*2);ctx.fill();
-      globalThis.WinterChildrenArt.draw(ctx,Math.round(sx),Math.round(sy),k,step,aim,release,scale*.86,facing,flinch,progress,moving);
+      const walkPoses=['walk1','idle','walk2','idle'];
+      const pose=(aim||release)?'throw':(moving?walkPoses[Math.floor(k.step/2.1)%4]:'idle');
+      const img=kidSprite(k.id,pose)||kidSprite(k.id,'idle');
+      if(img){
+        const h=23*scale, w=h*220/330;
+        const bob=moving?-Math.abs(Math.sin(k.step*1.1))*1.1*scale:(flinch?-1.6*scale:0);
+        // Wind up over the back foot, then recover from the follow-through.
+        const t=clamp01(progress);
+        const lean=aim?-.16*t:release?.22*(1-t):0;
+        ctx.translate(Math.round(sx),Math.round(sy+bob));
+        ctx.rotate((dx>=0?1:-1)*lean);
+        if(dx>0)ctx.scale(-1,1);
+        ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(img,-w/2,-h*308/330,w,h);
+      } else {
+        globalThis.WinterChildrenArt.draw(ctx,Math.round(sx),Math.round(sy),k,step,aim,release,scale*.86,facing,flinch,progress,moving);
+      }
       ctx.restore();
     }
     function drawEffects(ctx,{project,scale,reducedMotion=false}) {

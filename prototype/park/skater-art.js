@@ -161,8 +161,41 @@ const drawSkaterArt=(()=>{
     }
     return cvs;
   }
+  const spriteSheet=(()=>{
+    const map={};
+    if(typeof Image!=='function')return map;
+    const paths={
+      '0:0':'../assets/park/skaters/skater_0_glide1.png',
+      '0:1':'../assets/park/skaters/skater_0_glide2.png',
+      '1:0':'../assets/park/skaters/skater_1_glide1.png',
+      '1:1':'../assets/park/skaters/skater_1_glide2.png',
+      '2:0':'../assets/park/skaters/skater_2_glide1.png',
+      '2:1':'../assets/park/skaters/skater_2_glide2.png'
+    };
+    for(const [k,src] of Object.entries(paths)){
+      const img=new Image();img.decoding='async';img.src=src;map[k]=img;
+    }
+    return map;
+  })();
+  const spriteHeights=[27.5,21.5,25.5];
   return (ctx,x,y,scale,id,heading=0,glidePhase=0)=>{
     const person=(id===0||id==='adult'||id==='instructor')?0:(id===1||id==='child'||id==='pink')?1:2;
+    const stride=Math.sin(glidePhase);
+    const pose=Math.abs(stride)>0.42?0:1;
+    const img=spriteSheet[person+':'+pose]||spriteSheet[person+':0'];
+    if(img&&img.complete&&img.naturalWidth>0){
+      const facingLeft=Math.cos(heading)<0;
+      const h=spriteHeights[person]*scale,w=h*240/280;
+      const bob=(pose===0?-0.85:0.25)*scale;
+      ctx.save();
+      ctx.translate(Math.round(x),Math.round(y+bob));
+      if(facingLeft)ctx.scale(-1,1);
+      if(pose===0)ctx.rotate(0.035);
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(img,-w/2,-h*274/280,w,h);
+      ctx.restore();
+      return;
+    }
     const dir=mod(Math.round(heading/TAU*8),8),frame=mod(Math.floor(glidePhase/TAU*12),12);
     const key=person+':'+dir+':'+frame;
     if(!frames.has(key))frames.set(key,make(person,dir,frame));

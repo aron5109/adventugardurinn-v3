@@ -372,13 +372,40 @@ const NIGHT_CHARACTERS = (() => {
     dot(cream,45,20,4);dot(ink,46,21,4);dot(white,47,22,3);
     c.restore();
   }
+  const deerSprites = (() => {
+    const paths = [
+      ['../assets/park/reindeer/deer_0_walk1.png', '../assets/park/reindeer/deer_0_walk2.png'],
+      ['../assets/park/reindeer/deer_1_walk1.png', '../assets/park/reindeer/deer_1_walk2.png'],
+      ['../assets/park/reindeer/deer_2_walk1.png', '../assets/park/reindeer/deer_2_walk2.png']
+    ];
+    if (typeof Image !== 'function') return [];
+    return paths.map(pair => pair.map(src => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      return img;
+    }));
+  })();
   function drawReindeer(ctx, deer, {x,y,scale=1,flip=false}) {
     const p=profiles[deer.i]; if(!p) return false;
-    const w=36*scale*p.size, h=33*scale*p.size;
+    const w=38*scale*p.size, h=w*240/320;
     ctx.save(); ctx.translate(Math.round(x),Math.round(y));
-    ctx.fillStyle='rgba(43,56,80,.23)';ctx.beginPath();ctx.ellipse(0,0,w*.39,h*.08,0,0,TAU);ctx.fill();
+    ctx.fillStyle='rgba(43,56,80,.23)';ctx.beginPath();ctx.ellipse(0,0,w*.37,h*.09,0,0,TAU);ctx.fill();
     if(flip) ctx.scale(-1,1);
-    drawFrame(ctx,'deer'+deer.i+':'+deer.frame,56,51,c=>deerArt(c,p,deer.frame),-w*.50,-h*.95,w,h);
+    const pair=deerSprites[deer.i];
+    const phase=Math.floor((deer.frame||0)/3)%2;
+    const img=pair&&pair[phase]&&pair[phase].complete&&pair[phase].naturalWidth>0
+      ? pair[phase]
+      : (pair&&pair[0]&&pair[0].complete&&pair[0].naturalWidth>0?pair[0]:null);
+    if(img){
+      const bob=(deer.frame||0)>0?-Math.abs(Math.sin((deer.frame/DEER_FRAMES)*TAU))*1.15*scale*p.size:0;
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(img,-w*.50,-h*226/240+bob,w,h);
+    } else {
+      const pw=36*scale*p.size, ph=33*scale*p.size;
+      drawFrame(ctx,'deer'+deer.i+':'+deer.frame,56,51,c=>deerArt(c,p,deer.frame),-pw*.50,-ph*.95,pw,ph);
+    }
     ctx.restore();
     return true;
   }

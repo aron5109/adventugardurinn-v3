@@ -543,14 +543,87 @@ function createWinterRoamers({canWalk, project, drawPatrol}) {
     if(id===1){r(t1,head+(side?-5:2),19+q,3,4);r(t2,head+(side?-5:2),21+q,3);}
     return c;
   }
+  const roamerSprites = (() => {
+    const paths = {
+      grylaFront: '../assets/park/roamers/gryla_front.png',
+      grylaFrontW1: '../assets/park/roamers/gryla_front_walk1.png',
+      grylaFrontW2: '../assets/park/roamers/gryla_front_walk2.png',
+      grylaSide: '../assets/park/roamers/gryla_side.png',
+      grylaSideW2: '../assets/park/roamers/gryla_side_walk2.png',
+      mayorFront: '../assets/park/roamers/mayor_front.png',
+      mayorFrontW1: '../assets/park/roamers/mayor_front_walk1.png',
+      mayorFrontW2: '../assets/park/roamers/mayor_front_walk2.png',
+      mayorPhone: '../assets/park/roamers/mayor_phone_side.png',
+      mayorPhoneW2: '../assets/park/roamers/mayor_phone_walk2.png',
+      catSide: '../assets/park/roamers/cat_side.png',
+      catSideW2: '../assets/park/roamers/cat_side_walk2.png',
+      catSit: '../assets/park/roamers/cat_sit.png',
+      guestTeal: '../assets/park/roamers/guest_teal.png',
+      guestTealW1: '../assets/park/roamers/guest_teal_walk1.png',
+      guestTealW2: '../assets/park/roamers/guest_teal_walk2.png',
+      guestPlum: '../assets/park/roamers/guest_plum.png',
+      guestPlumW1: '../assets/park/roamers/guest_plum_walk1.png',
+      guestPlumW2: '../assets/park/roamers/guest_plum_walk2.png'
+    };
+    const loaded = {};
+    if (typeof Image !== 'function') return loaded;
+    for (const [key, src] of Object.entries(paths)) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      loaded[key] = img;
+    }
+    return loaded;
+  })();
+
+  function spriteReady(key) {
+    const img = roamerSprites[key];
+    return img && img.complete && img.naturalWidth > 0 ? img : null;
+  }
+
+  function pickWalkKey(moving, step, strideLen, cycle, idleKey) {
+    if (!moving) return idleKey;
+    const key = cycle[Math.floor(step / strideLen) % cycle.length];
+    return spriteReady(key) ? key : idleKey;
+  }
+
+  function drawRoamerSprite(ctx, key, x, y, w, h, {flipX = false, moving = false, step = 0, bounce = 0.85, speed = 0.65, breathe = 0} = {}) {
+    const img = spriteReady(key);
+    if (!img) return false;
+    ctx.save();
+    if (flipX) ctx.scale(-1, 1);
+    let bobY = 0, scaleY = 1, scaleX = 1;
+    if (moving) {
+      bobY = -Math.abs(Math.sin(step * speed)) * bounce;
+    } else if (breathe > 0) {
+      const pulse = Math.sin(clock * 2.4) * breathe;
+      scaleY = 1 + pulse;
+      scaleX = 1 - pulse * 0.5;
+    }
+    if (bobY) ctx.translate(0, bobY);
+    if (scaleX !== 1 || scaleY !== 1) ctx.scale(scaleX, scaleY);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, x, y, w, h);
+    ctx.restore();
+    return true;
+  }
+
   function drawGuest(ctx,e){
-    const id=e.id==='guest-a'?0:1, side=e.facing==='left'||e.facing==='right';
+    const isTeal=e.id==='guest-a';
+    const base=isTeal?'guestTeal':'guestPlum';
+    const key=pickWalkKey(e.moving,e.step,3.1,[base+'W1',base,base+'W2',base],base);
+    const width=e.facing==='left'||e.facing==='right'?16:18.4;
+    if(drawRoamerSprite(ctx,key,-width/2,-25.3,width,27.6,{
+      flipX:e.facing==='left',moving:e.moving,step:e.step,bounce:0.75,speed:0.55
+    }))return;
+    const id=isTeal?0:1, side=e.facing==='left'||e.facing==='right';
     const view=side?'side':e.facing==='up'?'up':'down', phase=e.moving?Math.floor(e.step/3.15)%8:-1;
-    const key=id+'-'+view+'-'+phase;
-    if(!guestTiles.has(key))guestTiles.set(key,guestTile(id,view,phase));
+    const tileKey=id+'-'+view+'-'+phase;
+    if(!guestTiles.has(tileKey))guestTiles.set(tileKey,guestTile(id,view,phase));
     if(e.facing==='left')ctx.scale(-1,1);
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(guestTiles.get(key),-15,-29,30,30);
+    ctx.drawImage(guestTiles.get(tileKey),-15,-29,30,30);
   }
   function draw(ctx,e,{scale=1,elevation=1,reducedMotion=false,shadow,viewport}={}){
     const [x,y]=project(e.x,e.y);
@@ -563,7 +636,14 @@ function createWinterRoamers({canWalk, project, drawPatrol}) {
       ctx.scale(e.id==='gryla'&&e.facing==='left'?-k:k,k);
       if(e.id==='gryla'){
         if(e.frozen)ctx.filter='grayscale(.8) sepia(.22) hue-rotate(164deg) saturate(1.65) brightness(1.28)';
-        gryArt(ctx,e,reducedMotion||e.frozen);
+        const isSide=e.facing==='left'||e.facing==='right';
+        const walking=e.moving&&!e.frozen;
+        const gryKey=isSide
+          ? pickWalkKey(walking,e.step,4.6,['grylaSide','grylaSideW2'],'grylaSideW2')
+          : pickWalkKey(walking,e.step,4.2,['grylaFrontW1','grylaFront','grylaFrontW2','grylaFront'],'grylaFront');
+        if(!drawRoamerSprite(ctx,gryKey,-24,-44.3,48,46.5,{
+          flipX:e.facing==='up',moving:walking,step:e.step,bounce:0.95,speed:0.46
+        }))gryArt(ctx,e,reducedMotion||e.frozen);
         if(e.frozen){
           ctx.filter='none';
           [[-10,-34],[-3,-24],[7,-17],[11,-8],[-10,-7]].forEach(([x,y])=>{
@@ -574,12 +654,37 @@ function createWinterRoamers({canWalk, project, drawPatrol}) {
       }
       else if(e.id==='cat'){
         const [pose,phase]=catPose(e,reducedMotion);
-        globalThis.WinterCatArt.draw(ctx,0,0,e.facing,phase,pose);
+        const resting=pose==='sit'||pose==='settle'||pose==='groom'||pose==='rise';
+        const catKey=pickWalkKey(e.moving,e.step,4.0,['catSide','catSideW2'],'catSideW2');
+        // Keep the paws planted as the cat settles, washes its nose and gets up.
+        const lift=pose==='settle'?2-phase:pose==='rise'?phase:0;
+        const drawn=resting
+          ? drawRoamerSprite(ctx,'catSit',-21,-33.5-lift,42,35+lift,{
+              breathe:0
+            })
+          : drawRoamerSprite(ctx,catKey,-27,-34.8,54,36.3,{
+              flipX:e.facing==='left',moving:e.moving,step:e.step,bounce:0.9,speed:0.62
+            });
+        if(drawn&&pose==='groom'&&phase>0&&phase<6){
+          const reach=[0,1,2,2.6,1.8,.8][phase];
+          ctx.fillStyle='#e48695';
+          ctx.fillRect(-3.9,-19.6-reach,1.7,reach+0.5);
+          ctx.fillRect(-3.6,-20-reach,1.1,0.7);
+        }
+        if(!drawn)globalThis.WinterCatArt.draw(ctx,0,0,e.facing,phase,pose);
       }else if(Number.isInteger(e.visitorId)){
         const headings={left:Math.PI,right:0,up:-Math.PI/2,down:Math.PI/2};
         drawVisitorArt(ctx,0,0,1,e.visitorId,headings[e.facing],e.moving?e.step*.26:0);
       }else if(e.kind==='winter-guest')drawGuest(ctx,e);
-      else globalThis.WinterMayorArt.draw(ctx,0,0,e.facing,stride(e,3.4),e.phone);
+      else {
+        const useSide=e.phone;
+        const mayorKey=useSide
+          ? pickWalkKey(e.moving,e.step,3.4,['mayorPhone','mayorPhoneW2'],'mayorPhoneW2')
+          : pickWalkKey(e.moving,e.step,3.2,['mayorFrontW1','mayorFront','mayorFrontW2','mayorFront'],'mayorFront');
+        if(!drawRoamerSprite(ctx,mayorKey,-9.5,-26.1,19,28.5,{
+          flipX:e.facing==='left',moving:e.moving,step:e.step,bounce:0.75,speed:0.56
+        }))globalThis.WinterMayorArt.draw(ctx,0,0,e.facing,stride(e,3.4),e.phone);
+      }
       ctx.restore();
     }
     if(e.scared){

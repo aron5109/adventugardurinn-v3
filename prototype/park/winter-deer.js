@@ -64,44 +64,124 @@ const WINTER_DEER=(()=>{
     ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.fillStyle='#ffe2a0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 10px system-ui';ctx.fillText(label,x,y+.4);ctx.restore();
   }
+  function drawBoltPath(ctx, pts, reveal, outerW, midW, coreW, alpha) {
+    const visible = (pts.length - 1) * reveal;
+    if (visible <= 0) return;
+    const trace = () => {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) {
+        const u = Math.min(1, Math.max(0, visible - i + 1));
+        if (u <= 0) break;
+        const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+        ctx.lineTo(ax + (bx - ax) * u, ay + (by - ay) * u);
+      }
+    };
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = alpha * 0.32;
+    ctx.lineWidth = outerW * 2.1; ctx.strokeStyle = '#4ea2ff'; trace(); ctx.stroke();
+    ctx.globalAlpha = alpha * 0.85;
+    ctx.lineWidth = outerW; ctx.strokeStyle = '#6cc6ff'; trace(); ctx.stroke();
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = midW; ctx.strokeStyle = '#c4f4ff'; trace(); ctx.stroke();
+    ctx.lineWidth = coreW; ctx.strokeStyle = '#fffef0'; trace(); ctx.stroke();
+  }
   function drawStrike(ctx,x,y,remaining,scale,still){
     if(remaining<=0)return;
     ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
     const elapsed=Math.max(0,strikeDuration-remaining);
-    const reveal=Math.min(1,.16+elapsed/(still?.55:.27));
-    const points=[[-6,-68],[1,-54],[-9,-43],[4,-31],[-6,-17],[2,-11],[0,0]];
-    ctx.beginPath();ctx.moveTo(...points[0]);
-    const visible=(points.length-1)*reveal;
-    for(let i=1;i<points.length;i++){
-      const u=Math.min(1,Math.max(0,visible-i+1));
-      if(u<=0)break;
-      const [ax,ay]=points[i-1],[bx,by]=points[i];
-      ctx.lineTo(ax+(bx-ax)*u,ay+(by-ay)*u);
-    }
-    ctx.globalAlpha=Math.min(1,remaining/.65);
-    ctx.lineCap='round';ctx.lineJoin='round';
-    ctx.lineWidth=7;ctx.strokeStyle='#89baff';ctx.stroke();
-    ctx.lineWidth=3;ctx.strokeStyle='#fff4b6';ctx.stroke();
-    if(reveal===1&&elapsed<1.35){
-      const r=4+Math.min(1,Math.max(0,elapsed-(still?.47:.23)))*18;
-      ctx.globalAlpha=Math.max(0,(1.35-elapsed)/1.35)*(still?.44:.74);
-      ctx.beginPath();ctx.ellipse(0,0,r,r*.42,0,0,Math.PI*2);
-      ctx.lineWidth=2;ctx.strokeStyle='#ffe4a1';ctx.stroke();
+    const reveal=Math.min(1,.18+elapsed/(still?.44:.18));
+    const fade=Math.min(1,remaining/.75);
+    const pulse=still?1:(elapsed<.9?(.82+.18*Math.sin(elapsed*42)):(.72+.28*Math.cos(elapsed*22)));
+    const alpha=fade*pulse;
+    const alt=!still&&Math.floor(elapsed*14)%2===1;
+
+    // Localized storm illumination column around impact and sky entry.
+    const glow=ctx.createRadialGradient(0,-24,4,0,-36,115);
+    glow.addColorStop(0,'rgba(198,238,255,'+(alpha*.42).toFixed(3)+')');
+    glow.addColorStop(.45,'rgba(98,176,255,'+(alpha*.18).toFixed(3)+')');
+    glow.addColorStop(1,'rgba(98,176,255,0)');
+    ctx.fillStyle=glow;
+    ctx.beginPath();ctx.arc(0,-36,115,0,Math.PI*2);ctx.fill();
+
+    // Primary forked sky-to-gate lightning bolt (reaches high into the night sky).
+    const main=alt
+      ?[[-14,-280],[-4,-242],[-18,-204],[6,-168],[-12,-132],[10,-98],[-9,-66],[6,-38],[-5,-18],[0,0]]
+      :[[-10,-280],[4,-240],[-14,-202],[9,-166],[-9,-130],[12,-96],[-7,-64],[8,-36],[-4,-16],[0,0]];
+    const forkA=alt
+      ?[[6,-168],[22,-146],[16,-126],[31,-108]]
+      :[[9,-166],[26,-142],[19,-122],[34,-104]];
+    const forkB=alt
+      ?[[-12,-132],[-28,-108],[-22,-88],[-36,-72]]
+      :[[-9,-130],[-26,-106],[-19,-86],[-33,-68]];
+    const forkC=alt
+      ?[[10,-98],[24,-78],[18,-62],[29,-48]]
+      :[[12,-96],[26,-76],[20,-58],[32,-44]];
+
+    drawBoltPath(ctx,main,reveal,8.2,4.2,2.0,alpha);
+    if(reveal>.42)drawBoltPath(ctx,forkA,Math.min(1,(reveal-.42)/.35),4.2,2.1,1.0,alpha*.82);
+    if(reveal>.56)drawBoltPath(ctx,forkB,Math.min(1,(reveal-.56)/.32),3.8,1.9,.9,alpha*.78);
+    if(reveal>.70)drawBoltPath(ctx,forkC,Math.min(1,(reveal-.70)/.25),3.2,1.6,.8,alpha*.72);
+
+    // Impact starburst, double electric shockwave ring, and flying sparks at the gate.
+    if(reveal>=.95){
+      const impact=Math.max(0,elapsed-(still?.36:.14));
+      const burstAlpha=Math.max(0,1-impact/1.75)*fade;
+      if(burstAlpha>0){
+        const r1=6+Math.min(1,impact/.85)*26;
+        const r2=3+Math.min(1,Math.max(0,impact-.12)/.95)*19;
+        ctx.globalAlpha=burstAlpha*(still?.5:.85);
+        ctx.lineWidth=2.6;ctx.strokeStyle='#a8ecff';
+        ctx.beginPath();ctx.ellipse(0,1,r1,r1*.42,0,0,Math.PI*2);ctx.stroke();
+        ctx.lineWidth=1.8;ctx.strokeStyle='#ffe99e';
+        ctx.beginPath();ctx.ellipse(0,1,r2,r2*.42,0,0,Math.PI*2);ctx.stroke();
+
+        // Crisp 8-ray electric flash star at impact point.
+        const starR=(still?11:13+Math.sin(elapsed*46)*3)*Math.min(1,burstAlpha*1.4);
+        ctx.globalAlpha=Math.min(1,burstAlpha*1.1);
+        ctx.strokeStyle='#fffef2';ctx.lineWidth=2;
+        for(let i=0;i<8;i++){
+          const ang=i*Math.PI/4+(alt?.16:0), len=i%2===0?starR:starR*.58;
+          ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ang)*len,Math.sin(ang)*len*.68);ctx.stroke();
+        }
+        ctx.fillStyle='#fffef2';ctx.beginPath();ctx.arc(0,0,4.2*Math.min(1,burstAlpha*1.5),0,Math.PI*2);ctx.fill();
+
+        // 10 crisp pixel sparks arcing outward from the struck gate.
+        const sparks=[[-1,-1.1],[1,-1.2],[-1.3,-.6],[1.3,-.7],[-.6,-1.4],[.7,-1.5],[-1.5,-.2],[1.4,-.3],[-.9,-.9],[.9,-.8]];
+        const t=Math.min(1.2,impact);
+        for(let i=0;i<sparks.length;i++){
+          const [vx,vy]=sparks[i];
+          const px=vx*(12+t*26), py=vy*(10+t*20)+t*t*18;
+          ctx.globalAlpha=Math.max(0,burstAlpha*(1-i*.05));
+          ctx.fillStyle=i%2===0?'#fff5b8':'#9beeff';
+          ctx.fillRect(Math.round(px-1.5),Math.round(py-1.5),3,3);
+        }
+      }
     }
     ctx.restore();
   }
   function drawDistantStrike(ctx,x,y,width,height,remaining,still){
     if(remaining<=0)return;
     // Edge marker gives the direction of the gate even when it is off-camera.
-    const edgeX=Math.max(24,Math.min(width-24,x));
+    const edgeX=Math.max(26,Math.min(width-26,x));
     const edgeY=Math.max(92,Math.min(height-98,y));
+    const elapsed=Math.max(0,strikeDuration-remaining);
+    const pulse=still?1:.8+.2*Math.sin(elapsed*18);
     ctx.save();
-    ctx.fillStyle='#1c3152';ctx.strokeStyle='#ffdc83';ctx.lineWidth=2;
+    ctx.globalAlpha=Math.min(1,remaining/.65);
+    ctx.fillStyle='rgba(88,180,255,.26)';
+    ctx.beginPath();ctx.arc(edgeX,edgeY,23*pulse,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#162844';ctx.strokeStyle='#ffe28a';ctx.lineWidth=2.2;
     ctx.beginPath();ctx.arc(edgeX,edgeY,18,0,Math.PI*2);ctx.fill();ctx.stroke();
-    drawStrike(ctx,edgeX+3,edgeY+13,remaining,.42,still);
+    // Crisp contained mini lightning bolt inside the circular badge.
+    const reveal=Math.min(1,.22+elapsed/(still?.55:.24));
+    ctx.save();ctx.translate(edgeX,edgeY);
+    drawBoltPath(ctx,[[3,-12],[-5,-1],[1,-1],[-4,12]],reveal,4.2,2.2,1.1,1);
+    ctx.restore();
     const angle=Math.atan2(y-edgeY,x-edgeX);
-    ctx.translate(edgeX,edgeY);ctx.rotate(angle);ctx.fillStyle='#ffdc83';
-    ctx.beginPath();ctx.moveTo(27,0);ctx.lineTo(17,-5);ctx.lineTo(17,5);ctx.closePath();ctx.fill();
+    ctx.translate(edgeX,edgeY);ctx.rotate(angle);ctx.fillStyle='#ffe28a';
+    ctx.beginPath();ctx.moveTo(28,0);ctx.lineTo(18,-5.5);ctx.lineTo(18,5.5);ctx.closePath();ctx.fill();
     ctx.restore();
   }
   return Object.freeze({create,marker,drawStrike,drawDistantStrike,strikeDuration});

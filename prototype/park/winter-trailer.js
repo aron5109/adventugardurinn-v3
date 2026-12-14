@@ -196,8 +196,9 @@ const WINTER_TRAILER = (() => {
       const rear=sample(distance-config.trailerGap), rearHeading=pointing(rear,car);
       const hitch={x:car.x-direction.dx*22,y:car.y-direction.dy*22};
       const inMotion=phase==='approach'||phase==='depart';
-      return [{...car,...direction,kind:'winter-tow-car',driving:inMotion},
-        {...rear,...rearHeading,kind:'winter-tow-trailer',hitch,loading}];
+      const carPose={...car,...direction,kind:'winter-tow-car',driving:inMotion};
+      return [carPose,
+        {...rear,...rearHeading,kind:'winter-tow-trailer',hitch,car:carPose,loading}];
     }
     reset();
     return {
@@ -211,6 +212,22 @@ const WINTER_TRAILER = (() => {
       get poses(){return getPoses();}
     };
   }
+
+  const trailerSprites = (() => {
+    const map = {};
+    if (typeof Image !== 'function') return map;
+    const paths = {
+      car: '../assets/park/trailer/aygo.png',
+      trailer: '../assets/park/trailer/trailer.png'
+    };
+    for (const [k, src] of Object.entries(paths)) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      map[k] = img;
+    }
+    return map;
+  })();
 
   function draw(ctx, pose, {project, scale}) {
     const {x,y,dx,dy}=pose;
@@ -236,6 +253,106 @@ const WINTER_TRAILER = (() => {
     }
     function rect(back,front,wide,z){return [[back,-wide,z],[front,-wide,z],[front,wide,z],[back,wide,z]];}
     const [sx,sy]=at(0,0);
+    const sprite=trailerSprites[car?'car':'trailer'];
+    if(sprite&&sprite.complete&&sprite.naturalWidth>0) {
+      const clamp=(v,lim)=>Math.max(-lim,Math.min(lim,v));
+      const carMetrics=(cp)=>{
+        const [cx,cy]=project(cp.x,cp.y,0);
+        const [fx,fy]=project(cp.x+cp.dx*12,cp.y+cp.dy*12,0);
+        const [bx,by]=project(cp.x-cp.dx*12,cp.y-cp.dy*12,0);
+        const vx=fx-bx, vy=fy-by, len=Math.hypot(vx,vy)||1;
+        const faceRight=(vx/len)>0.25;
+        const rawTilt=faceRight?Math.atan2(vy,vx):Math.atan2(-vy,-vx);
+        const tilt=clamp(rawTilt,0.68);
+        const w=Math.round(48*scale), h=Math.round(w*156/260);
+        const lx=(faceRight?-0.46:0.46)*w, ly=-0.10*h;
+        const towX=cx+lx*Math.cos(tilt)-ly*Math.sin(tilt);
+        const towY=cy+lx*Math.sin(tilt)+ly*Math.cos(tilt);
+        return {cx,cy,faceRight,tilt,w,h,towX,towY};
+      };
+      ctx.save();
+      if(car) {
+        const m=carMetrics(pose);
+        ctx.save();
+        ctx.translate(Math.round(m.cx),Math.round(m.cy));
+        ctx.rotate(m.tilt);
+        ctx.beginPath();
+        ctx.ellipse(0,Math.round(1.5*scale),Math.max(5,20*scale),Math.max(2,5.5*scale),0,0,Math.PI*2);
+        ctx.fillStyle='rgba(32,45,69,.26)';
+        ctx.fill();
+        if(m.faceRight)ctx.scale(-1,1);
+        ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(sprite,Math.round(-m.w/2),Math.round(-m.h*0.86),m.w,m.h);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+      // Trailer: pin its hitch coupler directly onto the Toyota Aygo's rear towball!
+      const cm=pose.car?carMetrics(pose.car):null;
+      let towX, towY;
+      if(cm) {
+        towX=cm.towX; towY=cm.towY;
+      } else if(pose.hitch) {
+        [towX,towY]=project(pose.hitch.x,pose.hitch.y,3);
+      } else {
+        [towX,towY]=at(12,0,3);
+      }
+      const rx=sx-towX, ry=sy-towY;
+      const faceRight=cm?cm.faceRight:(rx<0);
+      const rawTrlTilt=faceRight?Math.atan2(-ry,-rx):Math.atan2(ry,rx);
+      let tilt;
+      if(cm) {
+        let delta=rawTrlTilt-cm.tilt;
+        while(delta>Math.PI)delta-=Math.PI*2;
+        while(delta<-Math.PI)delta+=Math.PI*2;
+        tilt=clamp(cm.tilt+clamp(delta,0.36),0.72);
+      } else {
+        tilt=clamp(rawTrlTilt,0.68);
+      }
+      const w=Math.round(38*scale), h=Math.round(w*156/260);
+      const couplerU=14/260, couplerV=94/156;
+      const cosT=Math.cos(tilt), sinT=Math.sin(tilt);
+      const bedLocalX=(faceRight?-0.52:0.52)*w, bedLocalY=0.28*h;
+      const shX=towX+bedLocalX*cosT-bedLocalY*sinT;
+      const shY=towY+bedLocalX*sinT+bedLocalY*cosT;
+      ctx.save();
+      ctx.translate(Math.round(shX),Math.round(shY));
+      ctx.rotate(tilt);
+      ctx.beginPath();
+      ctx.ellipse(0,0,Math.max(4,13*scale),Math.max(2,4.5*scale),0,0,Math.PI*2);
+      ctx.fillStyle='rgba(32,45,69,.26)';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(towX,towY);
+      ctx.rotate(tilt);
+      if(faceRight)ctx.scale(-1,1);
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(sprite,Math.round(-couplerU*w),Math.round(-couplerV*h),w,h);
+      if(pose.loading>0) {
+        const fill=Math.min(1,pose.loading);
+        const mw=w*(0.32+0.24*fill), mh=h*(0.11+0.13*fill);
+        const mx=w*(0.58-couplerU), my=h*(0.42-couplerV);
+        ctx.fillStyle='#bfd5e2';
+        ctx.beginPath();
+        ctx.ellipse(mx,my,mw*0.52,mh*0.55,0,Math.PI,0);
+        ctx.fill();
+        ctx.fillStyle='#eef6fa';
+        ctx.beginPath();
+        ctx.ellipse(mx-w*0.02,my-h*0.02,mw*0.44,mh*0.46,0,Math.PI,0);
+        ctx.fill();
+      }
+      ctx.fillStyle='#243040';
+      ctx.beginPath();
+      ctx.arc(0,0,Math.max(1.2,1.5*scale),0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.beginPath(); ctx.ellipse(sx,sy,Math.max(5,(car?21:14)*scale),Math.max(2,(car?8:6)*scale),0,0,Math.PI*2);
     ctx.fillStyle='rgba(32,45,69,.26)';ctx.fill();

@@ -10,7 +10,7 @@
   <audio data-park-effect="shovel" src="../assets/audio/sfx/shovel-trailer.mp3" preload="none"></audio>
   <audio data-park-effect="tree-fire" src="../assets/audio/sfx/christmas-tree-fire.wav" preload="none"></audio>
   <audio data-park-effect="extinguisher" src="../assets/audio/sfx/extinguisher-burst.wav" preload="none"></audio>
-  <audio id="walk-music" src="../assets/audio/music/icelandic-christmas-park.mp3" preload="none"></audio>
+  <audio id="walk-music" src="../assets/audio/music/icelandic-christmas-park.mp3" preload="auto" loop></audio>
   <canvas id="scene" hidden tabindex="-1" aria-label="Göngusvæði. Notaðu örvar, WASD eða snertistýringuna.">Vafrinn þarf stuðning við Canvas til að sýna leikinn.</canvas>
   <section id="title-screen" aria-labelledby="game-name">
     <div class="title-art">
@@ -62,6 +62,7 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
       <div class="actions">
         <button id="open-map" aria-haspopup="dialog" aria-keyshortcuts="M" aria-label="Kort" title="Kort (M)"><svg class="glyph map" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 3h2V2h3v1h4V2h3V1h2v12h-2v1h-3v1H7v-1H4v-1H3v1H1z M3 5v6h2V4H4v1z M7 5v7h2V5z M11 5v7h1v-1h1V4h-1v1z"/></svg><span>Kort</span> <kbd>M</kbd></button>
         <button id="tasks-toggle" type="button" aria-expanded="false" aria-controls="task-list" aria-keyshortcuts="J" title="Verkefni (J)" hidden><svg class="glyph book" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 2h4V1h4v1h4v13H2zM4 4v9h8V4h-2v1H6V4zM5 7h6v1H5zM5 10h5v1H5z"/></svg><span class="journal-label">Verkefni</span> <span id="tasks-count">0</span><span id="next-task-timer" hidden></span></button>
+        <button id="open-help" aria-haspopup="dialog" aria-label="Hjálp og leiðbeiningar" aria-controls="help-dialog" title="Hjálp (?)">?</button>
         <button id="open-settings" aria-haspopup="dialog" aria-keyshortcuts="Escape" aria-label="Stillingar og stýring" title="Hlé og stillingar (Esc)"><svg class="glyph pause" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
       </div>
     </header>
@@ -94,6 +95,7 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
             </div>
             <button id="incident-action" type="button">Finna á korti</button>
           </section>
+          <section class="quest-row" data-task="storm" hidden><h2>Snjóbylur</h2><p id="storm-task"></p><button type="button" data-task-map>Finna á korti</button></section>
           <section class="quest-row" data-task="deer" hidden><h2>Hreindýrahliðið</h2><p id="deer-task"></p><button type="button" data-task-map>Finna á korti · 13</button></section>
           <section class="quest-row" data-task="bear" hidden><h2>Ísbjarnavaktin</h2><p id="bear-task"></p><button type="button" data-task-map>Finna á korti · 10</button></section>
           <section class="quest-row" data-task="tree" hidden><h2>Jólatréð</h2><p id="tree-task"></p><button type="button" data-task-map>Finna á korti · 1</button></section>
@@ -225,6 +227,10 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
     <p id="best-shift" hidden></p>
     <button id="game-loss-restart" type="button">Byrja nýja vakt</button>
   </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <header><h2 id="help-title">Hjálp</h2><button class="close">Loka</button></header>
+    <div id="instructions"></div>
+  </dialog>
   <dialog id="settings" aria-labelledby="pause-title"><header><div><p class="eyebrow">Hlé á vakt</p><h2 id="pause-title">Stillingar</h2></div><button class="close">Halda áfram</button></header>
     <label for="zoom">Aðdráttur <output id="zoom-value" for="zoom">150%</output></label><input type="range" id="zoom" min="70" max="160" step="10" value="150">
     <label for="music-enabled">Tónlist <input type="checkbox" id="music-enabled" checked></label>
@@ -239,6 +245,8 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
       <p>Safnaðu fimm gullstjörnum á stígunum og fáðu 750 kr. aukalega. Þú getur lokið vaktinni án þeirra. Flest leyst verkefni gefa bestu vaktina. Ef það er jafnt ráða stjörnurnar og svo tíminn.</p>
       <p>Gully getur hringt í Raven við kamarinn (10). Raven sækir sjálfur kerruna sunnan við svellið. Ýttu á bilslána eða snertu mælinn þegar hann er grænn. Hvert gott kast gefur tvö orkustig.</p>
       <p>Gully fær kakó og sykurpúða í Kakókofanum (3). Raven fær kaffi og pylsu á Pylsubarnum (16). Hvíldu þig við eldinn (15) til að ná orkunni upp.</p>
+      <p>Í ísbjarnarbúningnum geturðu veifað til nokkurra gesta í einu með F. Heilsaðu fimm ólíkum gestum og skilaðu búningnum á snagann í kamrinum.</p>
+      <p>Í snjóbyl er garðurinn lokaður gestum í eina mínútu. Þú getur unnið á meðan. Þegar þú hífir fánann færðu 1.500 kr. frá bæjarstjóranum.</p>
     </details>
     <section id="lab" hidden aria-label="Prófanir">
       <button id="test-storm" type="button">Prófa snjóbyl</button>
@@ -250,5 +258,5 @@ Elskar pylsur og kaffi.</span></span></label></div></div></fieldset>
     <p class="credit">© 2026 Aron Þór Guðmundsson</p>
   </dialog>
 </main>
-<script src="park/world.js"></script><script src="park/atlas.js"></script><script src="park/incident-atlas.js"></script><script src="park/camera.js"></script><script src="park/incident.js"></script><script src="park/hotdog.js"></script><script src="park/night-kamar.js"></script><script src="park/night-needs.js"></script><script src="park/night-characters.js"></script><script src="park/night-events.js"></script><script src="park/night-tree.js"></script><script src="park/night-scenery.js"></script><script src="park/stage-motion.js"></script><script src="park/winter-mayor-art.js"></script><script src="park/winter-cat-art.js"></script><script src="park/winter-children-art.js"></script><script src="park/winter-snowball.js"></script><script src="park/snowball-quest.js"></script><script src="park/winter-storm.js"></script><script src="park/winter-deer.js"></script><script src="park/winter-bear.js"></script><script src="park/winter-trailer.js"></script><script src="park/winter-roamers.js"></script><script src="park/snowman-art.js"></script><script src="park/campfire-art.js"></script><script src="park/craft-art.js"></script><script src="park/skater-art.js"></script><script src="park/visitor-art.js"></script><script src="park/navigation.js"></script><script src="park/shift.js"></script><script src="park/gardur.js"></script>
+<script src="park/world.js"></script><script src="park/atlas.js"></script><script src="park/incident-atlas.js"></script><script src="park/camera.js"></script><script src="park/incident.js"></script><script src="park/hotdog.js"></script><script src="park/night-kamar.js"></script><script src="park/night-needs.js"></script><script src="park/night-characters.js"></script><script src="park/night-events.js"></script><script src="park/night-tree.js"></script><script src="park/night-scenery.js"></script><script src="park/stage-motion.js"></script><script src="park/winter-mayor-art.js"></script><script src="park/winter-cat-art.js"></script><script src="park/winter-children-art.js"></script><script src="park/winter-snowball.js"></script><script src="park/snowball-quest.js"></script><script src="park/winter-storm.js"></script><script src="park/winter-deer.js"></script><script src="park/winter-bear.js"></script><script src="park/winter-trailer.js"></script><script src="park/winter-roamers.js"></script><script src="park/snowman-art.js"></script><script src="park/campfire-art.js"></script><script src="park/craft-art.js"></script><script src="park/skater-art.js"></script><script src="park/visitor-art.js"></script><script src="park/navigation.js"></script><script src="park/shift.js"></script><script src="park/hut-art.js"></script><script src="park/gardur.js"></script>
 </body></html>

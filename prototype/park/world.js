@@ -10,7 +10,7 @@ const PLACES = [
   { id: 6, name: 'Skautasvellið', x: 1396, y: 1282 },
   { id: 7, name: 'Ljósbogarnir', x: 840, y: 681 },
   { id: 8, name: 'Sviðið', x: 807, y: 552, art: 'stage', h: 47, foot: [20,9] },
-  { id: 9, name: 'Skilti Aðventugarðsins', x: 847, y: 491, art: 'sign', h: 25, foot: [17,3] },
+  { id: 9, name: 'Skilti Aðventugarðsins', x: 847, y: 491, art: 'sign', h: 26.25, foot: [17,3] },
   { id: 10, name: 'Útikamarinn', x: 1437, y: 1493, art: 'toilet', h: 32, foot: [19,8] },
   { id: 11, name: 'Skraut leikskólabarna', x: 662, y: 870, art: 'craft', h: 49, foot: [12,5] },
   { id: 12, name: 'Snjóboltaleikurinn', x: 913, y: 1073, art: 'kids', h: 26 },

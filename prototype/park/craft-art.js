@@ -362,8 +362,51 @@ const CRAFT_ART=(()=>{
  }
  return Object.freeze({child,ornaments,ornament,draw});
 })();
+const CRAFT_KID_SPRITES = (() => {
+  if (typeof Image !== 'function') return [];
+  return ['../assets/park/kids/craft_kid_1.png', '../assets/park/kids/craft_kid_2.png'].map(src => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    return img;
+  });
+})();
 function drawCraftChild(ctx,x,y,scale=1,clock=0,reducedMotion=false){
- const f=reducedMotion?0:Math.floor(Math.max(0,clock)*2.5)%4;
+ const t=Math.max(0,clock||0);
+ const rate=reducedMotion?0.75:1.45;
+ const cycle=(t*rate)%1;
+ const reaching=cycle>=0.40&&cycle<0.88;
+ const idx=reaching?1:0;
+ const img=CRAFT_KID_SPRITES[idx]||CRAFT_KID_SPRITES[0];
+ if(img&&img.complete&&img.naturalWidth>0){
+   const h=25.5*scale, w=h*220/330;
+   const reach=reaching?Math.sin(((cycle-0.40)/0.48)*Math.PI):0;
+   const idleBob=!reaching&&!reducedMotion?-Math.abs(Math.sin(t*5.2))*0.85*scale:0;
+   const lift=reaching?-(1.2+2.3*reach)*scale:idleBob;
+   const dx=reaching?1.8*reach*scale:0;
+   const tilt=reaching?0.085*reach:(reducedMotion?0:-0.025);
+   const sy=reaching?1+0.045*reach:1;
+   const sx=reaching?1-0.02*reach:1;
+   ctx.save();
+   ctx.fillStyle='rgba(40,61,101,.22)';ctx.beginPath();
+   ctx.ellipse(Math.round(x+dx*0.35),Math.round(y),Math.max(2,(5.4-0.7*reach)*scale),Math.max(1,1.5*scale),0,0,Math.PI*2);ctx.fill();
+   ctx.translate(Math.round(x+dx),Math.round(y+lift));
+   if(tilt)ctx.rotate(tilt);
+   ctx.scale(sx,sy);
+   ctx.imageSmoothingEnabled=true;
+   ctx.imageSmoothingQuality='high';
+   ctx.drawImage(img,Math.round(-w/2),Math.round(-h*312/330),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));
+   if(reaching&&reach>0.45){
+     const sparkX=w*0.24, sparkY=-h*0.80, r=(1.4+1.6*reach)*scale;
+     ctx.globalAlpha=0.55+0.4*reach;
+     ctx.fillStyle='#fff6b8';
+     ctx.fillRect(Math.round(sparkX-r),Math.round(sparkY-0.5*scale),Math.max(1,Math.round(r*2)),Math.max(1,Math.round(scale)));
+     ctx.fillRect(Math.round(sparkX-0.5*scale),Math.round(sparkY-r),Math.max(1,Math.round(scale)),Math.max(1,Math.round(r*2)));
+   }
+   ctx.restore();
+   return;
+ }
+ const f=Math.floor(t*(reducedMotion?1.2:2.5))%4;
  const h=25*scale,w=h*47/57;
  CRAFT_ART.draw(ctx,CRAFT_ART.child(f),x-w/2,y-h,w,h);
 }
@@ -374,6 +417,21 @@ function drawCraftTree(ctx,x,y,scale=1,hasOrnament=true){
  CRAFT_ART.draw(ctx,CRAFT_ART.ornaments(),left,top,w,h);
  if(hasOrnament)drawCraftOrnament(ctx,x+2*scale,y-24*scale,.85*scale);
 }
+const CRAFT_ORNAMENT_SPRITE = (() => {
+  if (typeof Image !== 'function') return null;
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = '../assets/park/props/ornament.png';
+  return img;
+})();
 function drawCraftOrnament(ctx,x,y,scale=1){
+ if(CRAFT_ORNAMENT_SPRITE&&CRAFT_ORNAMENT_SPRITE.complete&&CRAFT_ORNAMENT_SPRITE.naturalWidth>0){
+   const h=Math.max(4,Math.round(13.5*scale)),w=Math.max(4,Math.round(h*128/140));
+   ctx.save();
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(CRAFT_ORNAMENT_SPRITE,Math.round(x-w/2),Math.round(y-h/2),w,h);
+   ctx.restore();
+   return;
+ }
  const s=12*scale;CRAFT_ART.draw(ctx,CRAFT_ART.ornament(),x-s/2,y-s/2,s,s);
 }
