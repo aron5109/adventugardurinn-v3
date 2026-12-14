@@ -45,13 +45,12 @@ const {chromium}=require('playwright');
       return [playing,paused,after,activeCues.size];
     });
     assert.deepEqual(sounds,[4,0,2,0]);
-    await page.evaluate(()=>{fireMotion.click();deerMotion.click();});
+    await page.evaluate(()=>{const saved=JSON.parse(localStorage.getItem(preferences)||'{}');localStorage.setItem(preferences,JSON.stringify({...saved,fire:false,deer:false}));});
     await page.reload();
-    assert.deepEqual(await page.evaluate(()=>[fireMotion.checked,deerMotion.checked,effectsEnabled.checked]),[false,false,false]);
-    await page.evaluate(()=>{fireMotion.click();deerMotion.click();});
+    assert.deepEqual(await page.evaluate(()=>[!!$('#fire-motion'),!!$('#deer-motion'),effectsEnabled.checked]),[false,false,false]);
     await page.emulateMedia({reducedMotion:'reduce'});await page.reload();
-    assert.deepEqual(await page.evaluate(()=>[fireMotion.checked,deerMotion.checked]),[false,false]);
+    assert.deepEqual(await page.evaluate(()=>[!!$('#fire-motion'),!!$('#deer-motion')]),[false,false]);
     assert.deepEqual(errors,[]);
-    console.log('PASS short audio cues stop on pause and mute, settings persist, reduced motion wins over saved effects');
+    console.log('PASS short audio cues stop on pause and mute, sound settings persist, obsolete motion controls stay absent');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

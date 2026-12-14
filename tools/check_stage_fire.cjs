@@ -46,9 +46,8 @@ async function sample(p,id,front=false){
       await new Promise(r=>setTimeout(r,145));
       // Match warm pixels only; falling grey snow cannot manufacture warm motion.
       let d;
-      if(!motionOK&&!fireMotion.checked){
-        // A passing visitor or a snowflake can occlude an otherwise still fire.
-        // Compare the actual tree drawing pass in isolation for this test.
+      if(!motionOK&&id===1){
+        // Isolate the tree drawing pass from passing visitors and snow.
         const saved=ctx.getImageData(0,0,scene.width,scene.height);
         ctx.fillStyle='#122039';ctx.fillRect(0,0,scene.width,scene.height);drawObject(o);
         d=ctx.getImageData(l,t,w,h).data;ctx.putImageData(saved,0,0);
@@ -83,14 +82,12 @@ async function sample(p,id,front=false){
     }
     const reduced=await start(b,{width:390,height:844},'reduce');await point(reduced,1);
     const staticFire=await sample(reduced,1);
-    assert(staticFire.warm>=55&&staticFire.peak===0,'Reduced motion keeps visible fire stationary: '+JSON.stringify(staticFire));
-    passed('System reduced motion leaves a clear still fire',staticFire);
+    assert(staticFire.warm>=55&&staticFire.peak>=35,'Fire stays animated with reduced motion: '+JSON.stringify(staticFire));
+    passed('Fire remains animated with system reduced motion',staticFire);
     await reduced.locator('#open-settings').click();
-    await reduced.getByLabel('Hreyfing í eldlogum').check();
+    assert.equal(await reduced.locator('#fire-motion').count(),0);
     await reduced.locator('#settings .close').click();
-    const override=await sample(reduced,1);
-    assert(override.peak>=35,'Player can opt in to flame motion: '+JSON.stringify(override));
-    passed('Explicit game setting enables flame motion again',override);
+    passed('Fire motion cannot be switched off in settings');
     assert.deepEqual(errors,[]);passed('No uncaught browser errors');
     console.log(reports.length+'/7 checks passed; Chromium '+b.version());
   }finally{await b.close();}

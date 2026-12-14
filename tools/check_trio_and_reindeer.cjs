@@ -49,7 +49,7 @@ async function measureTrio(p){
   });
 }
 const measureDeer=p=>p.evaluate(()=>{
-  const list=NIGHT_CHARACTERS.reindeer(clock,!deerMotion.checked);
+  const list=NIGHT_CHARACTERS.reindeer(clock,false);
   return list.map(d=>{const [x,y]=project(d.x,d.y);return {x,y,frame:d.frame??d.step??d.phase,visible:x>0&&x<scene.width&&y>0&&y<scene.height};});
 });
 const distances=(a,b)=>a.map((q,i)=>Math.hypot(q.x-b[i].x,q.y-b[i].y));
@@ -75,12 +75,12 @@ const distances=(a,b)=>a.map((q,i)=>Math.hypot(q.x-b[i].x,q.y-b[i].y));
     }
     const p=await start(b,{width:390,height:844},'reduce');
     await place(p,13);const a=await measureDeer(p);
-    await p.waitForTimeout(470);const c=await measureDeer(p);
-    assert.deepEqual(a,c);pass('Reduced motion keeps deer still');
+    await p.waitForTimeout(2050);const c=await measureDeer(p);
+    assert(distances(a,c).every(n=>n>=8));pass('Reindeer stay animated with system reduced motion');
     await p.locator('#open-settings').click();
-    await p.getByLabel('Hreyfing hreindýra').check();await p.locator('#settings .close').click();
-    const d=await measureDeer(p);await p.waitForTimeout(2050);const e=await measureDeer(p);
-    assert(distances(d,e).every(n=>n>=8));pass('Player can turn reindeer motion on explicitly');
+    assert.equal(await p.locator('#deer-motion').count(),0);
+    await p.locator('#settings .close').click();
+    pass('Reindeer motion cannot be switched off in settings');
     assert.deepEqual(errors,[]);pass('No uncaught browser errors');
     console.log(checks+'/7 checks passed; Chromium '+b.version());
   }finally{await b.close();}
